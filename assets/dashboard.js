@@ -19,7 +19,7 @@ function getPhase() {
   if (days === 0) return 'ELECTION';    // 선거 당일
   if (days <= 7) return 'POST';         // D+1 ~ D+7
   if (days <= 180) return 'RECENT';     // D+8 ~ D+180
-  return 'ARCHIVED';                    // D+180+
+  return 'ARCHIVED';                    // D+180+ (다음 회차 ELECTION으로 갈아끼울 때까지 결과 유지)
 }
 
 const PHASE_META = {
@@ -29,7 +29,9 @@ const PHASE_META = {
   ELECTION:  { title: '9회 지선 · 개표 중', subtitle: '16개 시·도 · 잠정 1위', source: 'results' },
   POST:      { title: '제9회 지방선거 결과', subtitle: '16개 시·도', source: 'results', dateNote: true },
   RECENT:    { title: '제9회 지방선거 결과', subtitle: '16개 시·도', source: 'results' },
-  ARCHIVED:  { title: '다음 회차 준비 중', subtitle: '10회 지선 ~2030', source: null },
+  // D+180에 '다음 회차 준비 중'으로 홈을 비우던 placeholder는 2026-11-30에 터졌다 —
+  // 다음 회차 데이터가 없는데 지난 결과를 치우면 홈이 빈 판이 된다. 결과를 유지한다.
+  ARCHIVED:  { title: '제9회 지방선거 결과', subtitle: '16개 시·도', source: 'results' },
 };
 
 async function init() {
@@ -53,7 +55,7 @@ async function init() {
   const titleEl = document.querySelector('.dash-section .dash-section-title');
   if (titleEl) titleEl.textContent = meta.title;
 
-  // ARCHIVED·PRE는 데이터 fetch X — 대신 안내 표시
+  // PRE는 데이터 fetch X — 대신 안내 표시
   if (!meta.source) {
     renderEmpty(meta);
     $('#dash-loading')?.setAttribute('hidden', '');
@@ -109,7 +111,7 @@ async function init() {
 }
 
 function renderEmpty(meta) {
-  // PRE / ARCHIVED — section 전체 텅 빈 안내
+  // PRE — section 전체 텅 빈 안내
   const subEl = document.querySelectorAll('.dash-panel .dash-sub');
   subEl.forEach((e) => { e.textContent = meta.subtitle; });
   // hex svg 비우기
