@@ -15,7 +15,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python
 FILES=(data/polls/approval_realmeter.json data/sitemap_lastmod.json
-       index.html sitemap-main.xml tracker.html)
+       index.html sitemap.xml sitemap-main.xml tracker.html)
 
 log()  { echo "[$(date '+%F %T')] $*"; }
 note() { log "$1"; command -v notify-send >/dev/null &&
