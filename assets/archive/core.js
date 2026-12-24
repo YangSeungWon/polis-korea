@@ -75,6 +75,7 @@
   showDataFailBanner();
   window.FigureTools?.mountArchive(ctx);   // 그림·결과 CSV (Extract)
   watchGroups();
+  simplifyResults();
 
   // === 2단계: 2차 데이터 백그라운드 병렬 로드 → 해당 섹션만 채움 ===
   (async () => {
@@ -151,4 +152,16 @@ function mountTrust(ctx) {
 
   // 출구조사는 시리즈(3사 공동·JTBC)마다 발표 시각이 다르다. 섹션에 뭉뚱그리면 어느
   // 값이 언제 나온 건지 사라지므로, provenance는 renderExitDumbbell이 카드마다 붙인다.
+}
+
+// 차트가 실제로 채워진 뒤에만 정적 요약을 접는다. 로딩 실패 시에는 본문이 남는다.
+function simplifyResults() {
+  const card = document.querySelector('#ar-scorecard:not([hidden])');
+  const summary = document.querySelector('main.page > .ar-summary');
+  const tables = document.querySelector('main.page > .ar-records:has(table)');
+  if (!card?.textContent.trim() || !summary || !tables) return;
+  const comparison = summary.querySelector('.ar-summary-cmp');
+  if (comparison) summary.before(comparison);
+  tables.querySelector('summary').after(summary);
+  document.querySelectorAll('#ar-date .ar-tally').forEach(el => { el.hidden = true; });
 }

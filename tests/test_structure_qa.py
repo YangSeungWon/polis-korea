@@ -135,7 +135,7 @@ def check_stale_workarounds():
     # (c) 옛 nav — **nav 블록 안**만 본다. '지지율 추이'는 홈 능력 목록의 링크 이름이고
     #     '역대 판세'는 breadcrumb의 페이지 이름이라 본문에 있는 건 정당하다.
     #     넓게 잡으면 정당한 내용에서 울려 결국 무시되는 검사가 된다.
-    AXES = ["지금", "선거", "인물·정당", "역사"]
+    AXES = ["지지율", "선거", "인물", "정당", "역사 연표"]
     nav_bad = []
     for p in html_pages("**/*.html"):
         t = p.read_text(encoding="utf-8")
@@ -145,7 +145,7 @@ def check_stale_workarounds():
         labels = re.findall(r'class="hdr-link[^"]*">([^<]+)<', m.group(0))
         if labels != AXES:
             nav_bad.append(f"{p.relative_to(ROOT)} → {'/'.join(labels)}")
-    ck("nav가 전부 4축 (옛 메뉴 잔존 0)", not nav_bad, str(nav_bad[:3]))
+    ck("nav가 전부 5개 메뉴 (옛 메뉴 잔존 0)", not nav_bad, str(nav_bad[:3]))
 
     # (d) 옛 카피 — 교체하기로 한 문자열이 생성물에 남았는가.
     #     각 항목은 '무엇으로 바뀌었는지'까지 적어 둔다.

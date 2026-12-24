@@ -218,7 +218,7 @@ body {
     -webkit-overflow-scrolling: touch;
   }
   .hdr-nav::-webkit-scrollbar { display: none; }
-  .hdr-link { font-size: 13px; flex: 0 0 auto; }
+  .hdr-link { font-size: 16px; flex: 0 0 auto; }
   .hdr-link-urgent { font-size: 13px; padding: 2px 8px; }
   .brand .logo { font-size: 18px; }
   .brand .domain { font-size: 10px; }
@@ -228,7 +228,7 @@ body {
 }
 @media (max-width: 480px) {
   .hdr-nav { font-size: 12px; gap: 8px; }
-  .hdr-link { padding: 1px 0; font-size: 12px; }
+  .hdr-link { padding: 1px 0; font-size: 16px; }
   .hdr-link-urgent { font-size: 12px; padding: 2px 7px; }
 }
 
@@ -257,7 +257,7 @@ body {
     gap: 2px; margin: 6px 0 0; padding: 6px;
     background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
-    overflow: visible; z-index: 60;
+    max-height: calc(100dvh - 80px); overflow-y: auto; z-index: 60;
     display: none;
   }
   .site-hdr.is-open .hdr-nav { display: flex; }
@@ -429,4 +429,13 @@ h2[id], h3[id] { scroll-margin-top: 72px; }
   .site-hdr .theme-toggle, .site-hdr .hdr-search-btn, .site-hdr .nav-toggle { min-height: 38px; min-width: 38px; }
   .site-hdr .theme-toggle { font-size: 14px; padding-inline: 7px; }
   .site-hdr .brand .domain, .site-hdr .countdown.is-ended { display: none; }
+}
+
+/* 스크립트가 꺼져 메뉴 버튼을 만들 수 없을 때에도 다섯 목적지를 노출한다. */
+@media (max-width: 640px) and (scripting: none) {
+  .hdr-nav {
+    display: flex; position: static; flex: 1 1 100%; flex-flow: row wrap;
+    max-width: 100%; max-height: none; border: 0; box-shadow: none; margin: 0; padding: 0;
+  }
+  .hdr-nav .hdr-link { width: auto; padding: 8px 6px; }
 }

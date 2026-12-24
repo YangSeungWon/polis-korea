@@ -34,15 +34,33 @@
   btn.setAttribute('aria-label', '메뉴');
   btn.setAttribute('aria-expanded', 'false');
   btn.textContent = '메뉴';
+  nav.id ||= 'site-nav';
+  nav.setAttribute('aria-label', '주요 메뉴');
+  btn.setAttribute('aria-controls', nav.id);
+  const mobile = matchMedia('(max-width: 640px)');
+  function setOpen(open) {
+    hdr.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
   btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = hdr.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const open = !hdr.classList.contains('is-open');
+    setOpen(open);
+    if (open && e.detail === 0) nav.querySelector('a')?.focus();
   });
-  nav.addEventListener('click', () => hdr.classList.remove('is-open'));        // 항목 선택 시 닫기
-  document.addEventListener('click', (e) => {                                  // 바깥 클릭 닫기
-    if (!hdr.contains(e.target)) hdr.classList.remove('is-open');
+  nav.addEventListener('click', () => setOpen(false));
+  document.addEventListener('click', e => {
+    if (!nav.contains(e.target) && !btn.contains(e.target)) setOpen(false);
   });
+  document.addEventListener('focusin', e => {
+    if (!nav.contains(e.target) && e.target !== btn) setOpen(false);
+  });
+  hdr.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && hdr.classList.contains('is-open')) {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+  mobile.addEventListener('change', () => setOpen(false));
   meta.appendChild(btn);
 })();
 

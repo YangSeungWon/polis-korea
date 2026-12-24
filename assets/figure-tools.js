@@ -198,8 +198,8 @@
   function mountDataBlock(ctx) {
     if (!ctx || !ctx.meta || document.getElementById('ar-data-export')) return;
     // 맨 아래 — 본 결과보다 내려받기가 먼저 나오지 않게. 아래쪽 회차 이동 막대 바로 앞.
-    const first = document.getElementById('ar-map-figures') || document.querySelector('.ar-section');
-    if (!first) return;
+    const main = document.querySelector('main');
+    if (!main) return;
     const meta = ctx.meta;
     const sec = document.createElement('section');
     sec.className = 'ar-section';
@@ -216,9 +216,9 @@
         ${rawFiles.map((f, i) => `<a class="fig-tool" href="/${f}" download>${rawFiles.length > 1 ? (i ? '원본 JSON (시군구)' : '원본 JSON (전국·시도)') : '원본 JSON'}</a>`).join('')}
         <a class="fig-tool-link" href="/about/data/">데이터 형식·출처</a>
       </div>`;
-    const bottom = document.querySelector('.ar-nav-bottom');
-    if (bottom && bottom.parentNode === first.parentNode) bottom.before(sec);
-    else first.parentNode.appendChild(sec);
+    const bottom = main.querySelector(':scope > .ar-nav-bottom, :scope > footer');
+    if (bottom) bottom.before(sec);
+    else main.appendChild(sec);
     const btn = sec.querySelector('#ar-results-csv');
     if (btn && hasRows) {
       btn.addEventListener('click', () => {

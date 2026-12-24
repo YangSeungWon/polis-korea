@@ -54,11 +54,15 @@
         const legend = sorted.filter(([, n]) => n >= 1).slice(0, 8)
           .map(([party, seats]) => `<span class="ar-pl-leg"><span class="ar-pl-dot" style="background:${pcol(party)}" aria-hidden="true"></span><b>${seats}</b> ${party}</span>`).join('');
         // 히어로 섹션엔 id가 없고 4계열이 공용이라, 섹션이 아니라 **차트 host**를 찍는다.
+        const merged = (propNationRace(results, propSg(meta))?.candidates || [])
+          .filter(c => c.party && mainParty(c.party) !== c.party && (c.proportional_seats ?? c.seats) > 0)
+          .map(c => `${mainParty(c.party)} 의석에 ${c.party} 비례 ${c.proportional_seats ?? c.seats}석 포함`);
         sc.dataset.mapHost = 'seats';
         sc.insertAdjacentHTML('afterbegin', `<div class="ar-parliament">`
           + renderParliamentChart(pp, totalSeats, 460, 210, { mode: 'dots' })  // 의석=점 하나(반원). 460폭이라 점이 또렷이 읽힘.
           + `<div class="ar-pl-total">${totalSeats}석</div>`
-          + `<div class="ar-pl-legend">${legend}</div></div>`);
+          + `<div class="ar-pl-legend">${legend}</div>`
+          + (merged.length ? `<p class="ar-pl-note">${merged.join(" · ")}</p>` : "") + '</div>');
       }
     }
     const setText = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };

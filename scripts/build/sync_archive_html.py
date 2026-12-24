@@ -150,7 +150,14 @@ def derive(meta: dict) -> dict:
     context = ar.get("context_note", "") or result_summary(meta)
     date_label = kday(meta["date"])
     if context:
-        date_label += f" · {context}"
+        # 편집 설명(간선·개헌 등)은 항상 남기고, 결과표가 반복하는 숫자만 구분한다.
+        for part in context.split(" — "):
+            tally = (not ar.get("context_note")
+                     or (" / " in part and "%" in part)
+                     or (kind in ("general_election", "local") and " · " in part
+                         and all(re.search(r"\d+석?$", item) for item in part.split(" · "))))
+            label = f" · {part}"
+            date_label += f'<span class="ar-tally">{label}</span>' if tally else label
     # 재보궐은 **연도로 부른다**('2025년 재보궐'). n이 연도인 회차가 대부분인데,
     # 지선과 같은 날 치른 2026 재보궐만 n=9(지선 회차)라 '9년 재보궐'이 됐다.
     # n의 다른 용도(nec sg_id·roster 공유)를 건드리지 않으려고 날짜에서 뽑는다.
@@ -158,25 +165,20 @@ def derive(meta: dict) -> dict:
         else f'{meta["n"]}{km["n_unit"]}'
     if kind == "byelection":
         bye_label += "년"
-    # breadcrumb — 재보궐은 역대(history/timeline)에 없으니 '재·보궐'로, 나머지는 타임라인·역대 선거.
+    breadcrumb = '<a href="/elections.html">← 모든 선거</a>'
     if kind == "byelection":
-        breadcrumb = (f'<a href="/byelection/">재·보궐</a> · '
-                      f'<span>{bye_label} {km["short"]} 아카이브</span>')
+        breadcrumb += ' · <a href="/byelection/">재보궐</a>'
     else:
-        breadcrumb = (f'<a href="/timeline.html">역대 판세</a> · '
-                      f'<a href="/history.html?type={km["history_type"]}&n={meta["n"]}">역대 선거</a> · '
-                      f'<span>{meta["n"]}{km["n_unit"]} {km["short"]} 아카이브</span>')
+        breadcrumb += ' · <a href="/timeline.html">판세 변화</a>'
     # 선거별 결과지도 og 카드(build_og_maps.py 생성). 없으면(지도 없는 옛 회차) 일반 카드.
     _og = ROOT / "og" / f'{meta["id"]}.png'
     og_image = (f'https://polis.ysw.kr/og/{meta["id"]}.png' if _og.exists()
                 else "https://polis.ysw.kr/og.png")
     # 화면 breadcrumb과 같은 경로를 기계가 읽을 수 있게 — 검색 결과에 URL 대신 경로가 뜬다.
+    trail = [("모든 선거", "/elections.html")]
     if kind == "byelection":
-        trail = [("재·보궐", "/byelection/"), (f'{bye_label} {km["short"]} 아카이브', None)]
-    else:
-        trail = [("역대 판세", "/timeline.html"),
-                 ("역대 선거", f'/history.html?type={km["history_type"]}&n={meta["n"]}'),
-                 (f'{meta["n"]}{km["n_unit"]} {km["short"]} 아카이브', None)]
+        trail.append(("재보궐", "/byelection/"))
+    trail.append((meta["name"], None))
     SITE = "https://polis.ysw.kr"
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList",
           "itemListElement": [
@@ -317,7 +319,7 @@ HEAD = """<!DOCTYPE html>
 
 HERO_LOCAL = """
   <section class="ar-hero">
-    <div class="ar-hero-top"><div class="ar-hero-tag">아카이브</div><div id="lens-switcher-host"></div></div>
+    <div class="ar-hero-top"><div id="lens-switcher-host"></div></div>
     <h1 class="ar-hero-title" id="ar-title">{name}</h1>
     <div class="ar-hero-date" id="ar-date">{date_label}</div>
     <div class="ar-hero-scorecard" id="ar-scorecard" hidden>
@@ -364,7 +366,7 @@ HERO_LOCAL = """
 
 HERO_PRES = """
   <section class="ar-hero">
-    <div class="ar-hero-top"><div class="ar-hero-tag">아카이브</div><div id="lens-switcher-host"></div></div>
+    <div class="ar-hero-top"><div id="lens-switcher-host"></div></div>
     <h1 class="ar-hero-title" id="ar-title">{name}</h1>
     <div class="ar-hero-date" id="ar-date">{date_label}</div>
     <!-- 대선 히어로: 당선자 강조 + 전체 후보 구도 막대. pres.js renderHero가 채움. -->
@@ -379,7 +381,7 @@ HERO_PRES = """
 
 HERO_BYELECTION = """
   <section class="ar-hero">
-    <div class="ar-hero-top"><div class="ar-hero-tag">아카이브</div><div id="lens-switcher-host"></div></div>
+    <div class="ar-hero-top"><div id="lens-switcher-host"></div></div>
     <h1 class="ar-hero-title" id="ar-title">{name}</h1>
     <div class="ar-hero-date" id="ar-date">{date_label}</div>
     <div class="ar-hero-scorecard" id="ar-scorecard" hidden>
@@ -429,7 +431,7 @@ HERO_BYELECTION = """
 
 HERO_GENERAL = """
   <section class="ar-hero">
-    <div class="ar-hero-top"><div class="ar-hero-tag">아카이브</div><div id="lens-switcher-host"></div></div>
+    <div class="ar-hero-top"><div id="lens-switcher-host"></div></div>
     <h1 class="ar-hero-title" id="ar-title">{name}</h1>
     <div class="ar-hero-date" id="ar-date">{date_label}</div>
     <!-- 총선 히어로: 의석 반원(전 정당) 헤드라인. general.js renderHero가 채움. 정당별 상세는 '의회 구성' 섹션. -->
@@ -1178,7 +1180,7 @@ def office_summary(eid: str, kind: str, n) -> str:
     if not rows:
         return ""
     return _rt.table_html("ar-office-summary", "직위별 결과",
-                          ["직위", "총", "정당별"], rows)
+                          ["직위", "총", "정당별"], rows, unit="개")
 
 
 
@@ -1323,7 +1325,7 @@ def nation_table(eid: str, kind: str) -> str:
                      _party_link(c.get("party")),
                      f'{(c.get("votes") or 0):,}', _fmt_pct(c.get("pct"))])
     return _rt.table_html("ar-nation-table", "전국 후보별 득표",
-                          ["순위", "후보", "정당", "득표", "득표율"], rows)
+                          ["순위", "후보", "정당", "득표", "득표율"], rows, unit="명")
 
 TC_LABEL = {"1": "대통령", "2": "국회의원", "3": "광역단체장", "4": "기초단체장",
             "5": "광역의원", "6": "기초의원", "7": "비례대표", "11": "교육감"}
@@ -1468,15 +1470,23 @@ def render(meta: dict, neighbors: dict | None = None) -> str:
     hero_html = KIND_TO_HERO[d["kind"]].format(**d)
     nbrs = neighbors or {}
 
+    eid, kind = d["id"], d["kind"]
+    tables = (nation_table(eid, kind) + region_table(eid, kind, d.get("n"))
+              + office_summary(eid, kind, d.get("n")) + office_by_sido(eid, kind, d.get("n")))
+    figures = map_figures(eid, d.get("name") or eid)
+
+    def disclosure(label, content):
+        if not content:
+            return ""
+        return (f'<details class="ar-records"><summary>{label}</summary>\n'
+                f'{content}</details>\n')
+
     return (
-        HEAD.format(**d, nav=render_nav(menu_for_path(f'archive/{d["id"]}/index.html')))
-        + render_tophead(nbrs, hero_html)           # 히어로 제목 좌우에 이전·다음
-        + results_summary(d["id"], d["kind"])       # 빌드 시점 정적 요약(검색엔진용)
-        + map_figures(d["id"], d.get("name") or d["id"])   # 결과 지도 — 렌더 없이 보이는 그림
-        + nation_table(d["id"], d["kind"])         # 대선 전국 후보 전원
-        + region_table(d["id"], d["kind"], d.get("n"))  # 지역별 결과 정적 표 — 렌더 없이 읽히는 본문
-        + office_summary(d["id"], d["kind"], d.get("n"))  # 직위별 집계 — 상세는 history가 갖는다
-        + office_by_sido(d["id"], d["kind"], d.get("n"))  # 직위 × 시도 — history는 시군구 입도
+        HEAD.format(**d, nav=render_nav(menu_for_path(f'archive/{eid}/index.html')))
+        + render_tophead(nbrs, hero_html)
+        + results_summary(eid, kind)
+        + disclosure("후보별·지역별 득표 보기" if kind == "presidential" else "선거 결과표", tables)
+        + disclosure("결과 지도 모아보기", figures)
         + KIND_TO_SECTIONS[d["kind"]].format(**d)
         + render_bottom_nav(nbrs, d)                # 이전 · [더 자세히] · 다음
         + FOOT.format(**d)

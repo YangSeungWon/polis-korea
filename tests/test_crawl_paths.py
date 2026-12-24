@@ -335,14 +335,14 @@ def main():
         ok = bool(bl) or (ROOT / "data/byelection_calendar.json").exists()
         ck(f"재보궐 {len(by)}개 도달 경로 존재", ok)
 
-    # 홈은 라우터다 — 4축과 검색만 직접 두고, 세부 도구는 랜딩 경유(depth 2)가 맞다.
+    # 홈은 라우터다 — 5개 메뉴과 검색만 직접 두고, 세부 도구는 랜딩 경유(depth 2)가 맞다.
     # 여기에 옛 메뉴를 전부 요구하면 IA 재편을 되돌리는 테스트가 된다.
     h = home.read_text(encoding="utf-8")
     for path in ["/tracker.html", "/elections.html", "/parties.html",
                  "/chronology.html", "/search.html"]:
         ck(f"홈에 축 진입점 {path}", path in h)
 
-    # nav 4축 재편으로 nav에서 빠진 페이지들 — 어딘가에서 링크돼야 고아가 안 된다.
+    # nav 5개 메뉴 재편으로 nav에서 빠진 페이지들 — 어딘가에서 링크돼야 고아가 안 된다.
     hub_txt = hub.read_text(encoding="utf-8")
     home_txt = home.read_text(encoding="utf-8")
     reachable = hub_txt + home_txt
@@ -350,11 +350,11 @@ def main():
                         ("/polls.html", "선거 랜딩"), ("/byelection/", "선거 랜딩")]:
         ck(f"nav에서 빠진 {path}가 {where}에서 링크됨", path in reachable)
 
-    # nav 자체는 4축
+    # nav 자체는 5개 메뉴
     import re as _re
     nav = _re.search(r"NAV_START[\s\S]*?NAV_END", home_txt)
     n_links = len(_re.findall(r'class="hdr-link', nav.group(0))) if nav else 0
-    ck("nav 링크 4개", n_links == 4, n_links)
+    ck("nav 링크 5개", n_links == 5, n_links)
 
     ck("nav에서 빠진 /region/가 선거 랜딩에서 링크됨", "/region/" in reachable)
 
@@ -370,12 +370,12 @@ def main():
         ck(f"허브가 지역 {len(rg_pages)}개 전부 링크",
            not (rg_pages - rg_linked), sorted(rg_pages - rg_linked)[:5])
 
-    # nav 4축이 **모든 페이지 유형**에 적용됐는지. sync_nav_html --check가 정본
+    # nav 5개 메뉴이 **모든 페이지 유형**에 적용됐는지. sync_nav_html --check가 정본
     # 검사지만 '변경 N'만 알려줘서, 어느 유형이 새는지 보이지 않는다. 실제로
     # history/{종류}/{회차}/{직}/ 363개가 옛 메뉴로 굳어 있는데도 --check는
     # 통과했다(가드의 glob이 그 깊이를 안 봤다). 유형별로 못 박는다.
     import re as _re2
-    AXES = ["지금", "선거", "인물·정당", "역사"]
+    AXES = ["지지율", "선거", "인물", "정당", "역사 연표"]
     types = {
         "루트": "index.html", "여론조사": "polls.html", "선거 허브": "elections.html",
         "회차 폴": next((str(p.relative_to(ROOT)) for p in ROOT.glob("polls/*/index.html")), None),
@@ -394,7 +394,7 @@ def main():
         t = (ROOT / rel).read_text(encoding="utf-8")
         m = _re2.search(r"NAV_START[\s\S]*?NAV_END", t)
         labs = _re2.findall(r'class="hdr-link[^"]*">([^<]+)<', m.group(0)) if m else []
-        ck(f"{label} nav 4축", labs == AXES, f"{rel} → {'/'.join(labs) or '(마커 없음)'}")
+        ck(f"{label} nav 5개 메뉴", labs == AXES, f"{rel} → {'/'.join(labs) or '(마커 없음)'}")
 
     # sitemap에 허브가 있다 — sitemap.xml은 층별 파일을 가리키는 index이므로
     # index만 읽으면 URL이 하나도 안 보이고 아래 세 검사가 전부 거짓으로 떨어진다.

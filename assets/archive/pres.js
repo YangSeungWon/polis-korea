@@ -43,7 +43,7 @@
         <span class="ar-pres-badge">당선</span>
       </div>
       <div class="ar-pres-wstat">
-        <b class="ar-pres-wpct" style="color:${wcol}">${fmtPct(top.pct, { digits: 1 })}</b>
+        <b class="ar-pres-wpct" style="color:${wtcol}">${fmtPct(top.pct, { digits: 1 })}</b>
         <span class="ar-pres-wmeta">${(top.votes || 0).toLocaleString()}표${margin != null ? ` · 2위와 +${margin.toFixed(2)}%p` : ''}${turnout != null ? ` · 투표율 ${turnout.toFixed(1)}%` : ''}</span>
       </div>
       <div class="ar-pres-racebar">${segs}</div>

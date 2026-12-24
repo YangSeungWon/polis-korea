@@ -332,7 +332,7 @@
 .ar-by-more-link:hover { background: var(--bg2); }
 
 /* 재보궐 — 광역단체장 큰 카드 (보통 1~2건) */
-.ar-by-sido-host { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.ar-by-sido-host { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 .ar-by-sido-card { border: 1px solid var(--rule); padding: 14px 18px; }
 .ar-by-sido-name { font-size: 14px; font-weight: 700; margin: 0 0 10px; color: var(--ink); }
 .ar-by-sido-winner {
@@ -520,7 +520,7 @@
 .ar-winners-controls input[type=search] { min-width: 220px; }
 .ar-winners-count { font-size: 12px; color: var(--ink-soft); font-weight: 700; margin-left: auto; }
 .ar-winners-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 1px; background: var(--rule);
   border: 1px solid var(--rule); border-radius: 2px; overflow: hidden;
 }
@@ -589,7 +589,7 @@
   padding: 1px 7px; border: 1.5px solid; border-radius: 3px;
 }
 .ar-pres-badge {
-  font-size: 11px; font-weight: 800; color: #fff; background: var(--ink);
+  font-size: 14px; font-weight: 800; color: var(--bg); background: var(--ink);
   padding: 2px 7px; border-radius: 3px; letter-spacing: 0.02em;
 }
 .ar-pres-wstat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
@@ -756,10 +756,10 @@ a.ar-nav-cell:hover { background: var(--bg3); border-color: var(--rule-strong); 
 .ar-nav-name { font-size: 14px; font-weight: 800; color: var(--ink); }
 .ar-nav-date { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  /* 좁은 화면: 상단 히어로 위로, 이전·다음은 아래에 가로로 */
+  /* 좁은 화면에서는 하단 회차 이동만 남긴다. */
   .ar-tophead { grid-template-columns: 1fr 1fr; max-width: 820px; gap: 8px; }
   .ar-tophead > .ar-hero { grid-column: 1 / -1; order: -1; }
-  .ar-tophead > .ar-nav-cell { margin-top: 0; }
+  .ar-tophead > .ar-nav-cell { display: none; }
 }
 @media (max-width: 520px) {
   /* 하단 nav 세로 스택, 더 자세히를 맨 위로 */
@@ -767,7 +767,7 @@ a.ar-nav-cell:hover { background: var(--bg3); border-color: var(--rule-strong); 
   .ar-nav-detail { order: -1; }
   .ar-nav-prev, .ar-nav-next { text-align: left; }
   .ar-nav-next .ar-nav-label { text-align: left; }
-  .ar-nav-name { font-size: 13px; }
+  .ar-nav-empty { display: none; }
 }
 
 /* === 광역단체장 hex (시·도) === */
@@ -1006,7 +1006,7 @@ a.ar-nav-cell:hover { background: var(--bg3); border-color: var(--rule-strong); 
 .ar-group { max-width: 820px; margin: 0 auto 12px; }
 .ar-group + .ar-group { margin-top: 44px; }
 .ar-group-title {
-  font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
+  font-size: 20px; font-weight: 800;
   margin: 0 0 6px; padding-bottom: 10px;
   border-bottom: 2px solid var(--ink);
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
@@ -1028,7 +1028,7 @@ a.ar-nav-cell:hover { background: var(--bg3); border-color: var(--rule-strong); 
 /* 지난 회차 대비 — 첫 화면에서 '무엇이 달라졌나'에 답하는 한 줄.
    자세한 건 아래 비교 섹션이 이어받으므로 여기서는 요약만. */
 .ar-summary-cmp {
-  margin: 8px 0 0; font-size: 13px; color: var(--ink-soft);
+  max-width: 820px; margin: 12px auto; font-size: 16px; color: var(--ink-soft);
   line-height: 1.7; font-variant-numeric: tabular-nums;
 }
 .ar-summary-cmp b { color: var(--ink); }
@@ -1058,4 +1058,33 @@ a.ar-nav-cell:hover { background: var(--bg3); border-color: var(--rule-strong); 
   .ar-sc-oseg { display: inline-block; }
   .ar-sc-pname { font-size: 14px; }
   .ar-hero-scorecard { padding-inline: 8px; }
+}
+
+/* 결과표와 지도는 원본 링크, 캡션을 그대로 두고 펼쳐 읽는다. */
+.ar-records { max-width: 820px; margin: 0 auto; border-bottom: 1px solid var(--rule); }
+.ar-records > summary { padding: 14px 0; font-size: 16px; font-weight: 700; cursor: pointer; }
+.ar-records > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ar-records + .ar-group { margin-top: 28px; }
+.ar-records .ar-section { margin-bottom: 22px; }
+.ar-records .pp-static { font-size: 16px; }
+.ar-records .pp-static th { font-size: 14px; }
+.ar-records .pp-static caption {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.ar-hero-top:has(#lens-switcher-host:empty) { display: none; }
+.ar-hero { padding-block: 8px 18px; }
+.ar-hero-date { margin-bottom: 16px; }
+.ar-pl-note { color: var(--ink-soft); margin: 10px 0 0; font-size: 14px; }
+.ar-pl-legend, .ar-pres-wmeta, .ar-pres-wparty, .ar-pres-racelabs, .ar-pres-lab .u,
+.ar-summary-note, .ar-nav-detail-sub, .ar-parl-thead, .ar-parl-note, .ar-nation-party,
+.ar-nation-pct .unit, .ar-nation-votes, .ar-by-sido-w-party, .ar-by-sido-second,
+.ar-by-sido-meta { font-size: 14px; }
+.ar-nation-row, .ar-summary-list li, .ar-parl-trow { font-size: 16px; }
+.ar-pl-leg { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.ar-hero-meta { font-size: 15px; }
+.ar-pres-lab { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ar-parl-thead, .ar-parl-trow { grid-template-columns: 10px 1fr 48px 40px 40px; gap: 6px; }
+  .ar-by-sido-card { padding: 12px; }
+  .ar-by-sido-winner { flex-wrap: wrap; }
 }
