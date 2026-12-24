@@ -296,8 +296,8 @@ function _textLegible(hex) {
     .toString(16).padStart(2, '0')).join('');
 }
 
-// hex/cell 배경색 위에 글씨 색 자동 결정. YIQ 공식 — 밝으면 검정, 어두우면 흰색.
-// fillOpacity가 낮으면 페이지 배경(라이트=흰·다크=어두움)에 blend되어 실제 보이는 색이 옅어지므로 그것도 반영.
+// hex/cell 배경색 위에 글씨 색 자동 결정. 검정과 흰색 중 대비가 높은 쪽을 선택한다.
+// fillOpacity가 낮으면 페이지 배경(--bg)에 blend되어 실제 보이는 색이 옅어지므로 그것도 반영.
 function _detectDarkTheme() {
   try {
     const root = document.documentElement;
@@ -313,16 +313,16 @@ function pickTextColor(bgHex, fillOpacity = 1) {
   let g = parseInt(c.substr(2, 2), 16);
   let b = parseInt(c.substr(4, 2), 16);
   const isDark = _detectDarkTheme();
-  const bgR = isDark ? 13 : 255, bgG = isDark ? 16 : 255, bgB = isDark ? 24 : 255;
+  const [bgR, bgG, bgB] = isDark ? [13, 16, 24] : TEXT_BG.light;
   if (fillOpacity < 1) {
     r = Math.round(r * fillOpacity + bgR * (1 - fillOpacity));
     g = Math.round(g * fillOpacity + bgG * (1 - fillOpacity));
     b = Math.round(b * fillOpacity + bgB * (1 - fillOpacity));
   }
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  // 다크 테마는 텍스트 흰/검 임계점도 더 낮게 (텍스트는 어차피 다크에선 밝아야)
-  const threshold = isDark ? 130 : 165;
-  return yiq >= threshold ? (isDark ? '#0a0e1a' : '#0a0e1a') : '#fff';
+  const lum = _relLum([r, g, b]);
+  const black = (lum + 0.05) / 0.05;
+  const white = 1.05 / (lum + 0.05);
+  return black >= white ? '#000000' : '#fff';
 }
 
 // 테마 인지 색 보정 (공용) — 다크 배경(#0d1018)에선 어두운 당색을 밝게 올려 fill·글씨 가독성 확보,

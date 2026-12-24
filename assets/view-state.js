@@ -48,7 +48,9 @@
     const next = p.url.pathname + p.url.search + p.url.hash;
     const now = location.pathname + location.search + location.hash;
     if (next === now) return;
-    const push = p.nav && !p.quiet && p.url.pathname !== location.pathname;
+    // 경로가 같은 1960년 두 대선도 별도 선거로 돌아갈 수 있어야 한다.
+    const changedRound = p.url.searchParams.get('variant') !== new URLSearchParams(location.search).get('variant');
+    const push = p.nav && !p.quiet && (p.url.pathname !== location.pathname || changedRound);
     try {
       if (push) history.pushState(null, '', next);
       else history.replaceState(history.state, '', next);

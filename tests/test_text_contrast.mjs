@@ -23,11 +23,12 @@ function load(dark) {
     documentElement: { getAttribute: () => (dark ? 'dark' : 'light') }, body: {},
   };
   const src = fs.readFileSync(ROOT + 'assets/parties.js', 'utf8')
-    + '\nreturn { PARTY_COLORS, partyColor, partyTextColor, _contrast, TEXT_BG };';
+    + '\nreturn { PARTY_COLORS, partyColor, partyTextColor, pickTextColor, _contrast, TEXT_BG };';
   return new Function(src)();
 }
 const hex2 = (h) => {
-  const n = parseInt(String(h).replace('#', ''), 16);
+  const raw = String(h).replace('#', '');
+  const n = parseInt(raw.length === 3 ? raw.replace(/./g, '$&$&') : raw, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
@@ -40,6 +41,15 @@ for (const dark of [false, true]) {
   const label = dark ? '다크' : '라이트';
   ck(`${label}: 정당 ${names.length}개 전부 글씨 대비 4.5:1`, bad.length === 0,
     bad.slice(0, 5).join(', '));
+  const surface = dark ? [13, 16, 24] : [250, 251, 252];
+  for (const opacity of [0.4, 0.65, 0.85, 1]) {
+    const faint = names.filter(p => {
+      const fill = P.partyColor(p);
+      const cell = hex2(fill).map((v, i) => Math.round(v * opacity + surface[i] * (1 - opacity)));
+      return P._contrast(hex2(P.pickTextColor(fill, opacity)), cell) < 4.5;
+    });
+    ck(`${label} 지도 불투명도 ${opacity}에서 글씨 대비 4.5:1`, !faint.length, faint.join(', '));
+  }
   // 보정이 전부를 검정/흰색으로 만들어버리면 정당 구분이 사라진다.
   const distinct = new Set(names.map((p) => P.partyTextColor(p))).size;
   ck(`${label}: 보정 후에도 색이 구분됨 (${distinct}종)`, distinct >= 40, String(distinct));

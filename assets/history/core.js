@@ -251,6 +251,7 @@ function parseInitialState() {
     type: type || params.get('type') || init.type,
     n: n != null ? n : (params.get('n') ? +params.get('n') : init.n),
     office: office || params.get('office') || init.office,
+    variant: params.get('variant'),
     sizing: params.get('sizing') || init.sizing,
     view: params.get('view'),          // 통합 인코딩 모드(hex·geo·grid·dorling) — ?sizing= 대체
     sel: parseSel(params.get('sel')),
@@ -292,28 +293,6 @@ function parseZoom(v) {
 }
 
 
-// 지금 보고 있는 회차의 아카이브로 나가는 링크. hex 탐색기(공간 탐색)와 회차 아카이브
-// (한 선거 심층)는 서로 다른 질문에 답하는 화면인데, archive → history 방향만 있고
-// 역방향이 없어 탐색기에서 본 회차의 출구조사·공약으로 갈 길이 없었다(page-map gap-1).
-let _archiveIndex = null;
-
-async function archiveSlugFor(type, n) {
-  if (_archiveIndex === null) {
-    _archiveIndex = await loadJson('data/archive_index.json').catch(() => []) || [];
-  }
-  const hit = _archiveIndex.find((a) => a.type === type && a.n === n);
-  return hit ? hit.slug : null;
-}
-
-async function updateArchiveLink() {
-  const el = document.getElementById('hx-archive-link');
-  if (!el) return;
-  const slug = (state.type && state.n != null) ? await archiveSlugFor(state.type, state.n) : null;
-  if (!slug) { el.hidden = true; el.innerHTML = ''; return; }
-  el.innerHTML = `<a href="/archive/${slug}/">이 선거 한 화면 요약</a>`;
-  el.hidden = false;
-}
-
 function buildPath() {
   const tSlug = TYPE_TO_SLUG[state.type];
   if (!tSlug || state.n == null) return '/history.html';
@@ -328,13 +307,12 @@ function buildPath() {
 // 회차·유형·직위는 경로 — 바뀌면 뒤로가기 항목(push). 방식·선택·줌은 쿼리 — replace.
 // ViewState가 같은 틱의 기록을 하나로 모으므로 setType→setRound가 항목 둘을 만들지 않는다.
 function updateURL() {
-  if (typeof ViewState === 'undefined') return updateArchiveLink();
+  if (typeof ViewState === 'undefined') return;
   ViewState.setPath(buildPath(), { nav: true });
   const enc = currentEncMode();
   const defEnc = state.type === 'presidential' ? '격자' : 'hex';
-  ViewState.set({ sizing: null, view: enc === defEnc ? null : ENC_TO_VIEW[enc] });
+  ViewState.set({ variant: state.variant || null, sizing: null, view: enc === defEnc ? null : ENC_TO_VIEW[enc] });
   syncSelURL();
-  updateArchiveLink();
 }
 
 function syncSelURL() {
@@ -381,6 +359,7 @@ function setType(type, skipDefaultRound = false) {
 }
 
 function setOffice(office) {
+  if (state.office !== office) state.selected = null;
   state.office = office;
   document.querySelectorAll('[data-office]').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.office === office);

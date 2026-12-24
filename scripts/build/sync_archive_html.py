@@ -194,7 +194,8 @@ def derive(meta: dict) -> dict:
     hist = HIST_PATH.get(kind)
     if hist and meta.get("n") is not None and (ROOT / hist.format(n=meta["n"]).strip("/") /
                                                "index.html").exists():
-        links.append(f'<a href="{hist.format(n=meta["n"])}">'
+        variant = "?variant=315" if meta["id"] == "4th-pres-1960" else ""
+        links.append(f'<a href="{hist.format(n=meta["n"])}{variant}">'
                      f'{meta["n"]}{km["n_unit"]} {km["short"]} 지역별 전체 표 →</a>')
     if polls_page.exists():
         links.append(f'<a href="/polls/{meta["id"]}/">'
@@ -1537,7 +1538,8 @@ def render_bottom_nav(neighbors: dict, current: dict) -> str:
     center = ""
     if d:
         htype, name, sub = d
-        center = (f'<a class="ar-nav-cell ar-nav-detail" href="/history.html?type={htype}&n={current.get("n")}">'
+        variant = "&variant=315" if current.get("id") == "4th-pres-1960" else ""
+        center = (f'<a class="ar-nav-cell ar-nav-detail" href="/history.html?type={htype}&n={current.get("n")}{variant}">'
                   f'<span class="ar-nav-label">더 자세히 ↘</span>'
                   f'<span class="ar-nav-name">{name}</span>'
                   f'<span class="ar-nav-detail-sub">{sub}</span></a>')

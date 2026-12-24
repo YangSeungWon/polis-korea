@@ -83,16 +83,31 @@ function mdOf(d) {
   let kind = 'all';
   const f0 = VS && VS.get('f');
   if (f0 === 'election' || f0 === 'event') kind = f0;
-  document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b.dataset.filter === kind));
+  const query = $('#chrono-query');
+  const reset = $('#chrono-reset');
+  query.hidden = false;
+  query.value = VS?.get('q') || '';
+  const normalize = text => text.replace(/[\s.·-]/g, '').toLowerCase();
+  const rows = [...root.children];
+  for (const row of rows) {
+    if (row.classList.contains('chr-row')) row.dataset.match = normalize(row.textContent);
+  }
 
   let urlT = null;
   function applyFilter() {
     const [a, b] = range ? range.get() : [Y0, Y1];
-    const rows = [...root.children];
+    const term = normalize(query.value);
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      const selected = btn.dataset.filter === kind;
+      btn.classList.toggle('is-active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+    reset.hidden = !query.value && kind === 'all' && a === Y0 && b === Y1;
     for (const el of rows) {
       if (!el.classList.contains('chr-row')) continue;
       const y = +el.dataset.year;
-      el.classList.toggle('is-hidden', (kind !== 'all' && el.dataset.type !== kind) || y < a || y > b);
+      el.classList.toggle('is-hidden', (kind !== 'all' && el.dataset.type !== kind) || y < a || y > b
+        || !el.dataset.match.includes(term));
     }
     // 머리: 공화국은 다음 공화국 머리 전까지, 정부는 다음 머리(어느 쪽이든) 전까지에 보이는 행이 있나.
     for (let i = 0; i < rows.length; i++) {
@@ -109,10 +124,11 @@ function mdOf(d) {
     }
     const shown = rows.filter((r) => r.classList.contains('chr-row') && !r.classList.contains('is-hidden')).length;
     const cnt = document.getElementById('chrono-count');
-    if (cnt) cnt.textContent = `${shown}건`;
+    if (cnt) cnt.textContent = shown ? `${shown}건` : '검색 결과 없음';
+    root.hidden = !shown;
     clearTimeout(urlT);
     urlT = setTimeout(() => {
-      if (VS) VS.set({ f: kind === 'all' ? null : kind, from: a > Y0 ? a : null, to: b < Y1 ? b : null });
+      if (VS) VS.set({ q: query.value.trim() || null, f: kind === 'all' ? null : kind, from: a > Y0 ? a : null, to: b < Y1 ? b : null });
     }, 250);
   }
 
@@ -126,10 +142,17 @@ function mdOf(d) {
   }
   document.querySelectorAll('[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
       kind = btn.dataset.filter;
       applyFilter();
     });
+  });
+  query.addEventListener('input', applyFilter);
+  reset.addEventListener('click', () => {
+    query.value = '';
+    range?.set(Y0, Y1);
+    kind = 'all';
+    applyFilter();
+    query.focus();
   });
   applyFilter();
 })();
@@ -232,12 +255,12 @@ function electionRow(it, tlByKey) {
   const num = `${it.n}${KIND_UNIT[it.kind]} ${KIND_KO[it.kind]}`;
   const marks = (it.indirect ? '<span class="chr-mk ind">간선</span>' : '')
     + (it.annulled ? '<span class="chr-mk ann">무효</span>' : '');
-  const href = `history.html?type=${it.kind}&n=${it.n}`;
+  const href = `history.html?type=${it.kind}&n=${it.n}` + (it.variant ? `&variant=${encodeURIComponent(it.variant)}` : '');
   row.innerHTML = `<span class="chr-date"><b>${yearOf(it.date)}</b>${md ? `<small>${md}</small>` : ''}</span>`
     + `<span class="chr-node" style="--pc:${col}"></span>`
     + `<a class="chr-body chr-link" href="${href}">`
-    + `<span class="chr-dot" style="background:${col}"></span>`
-    + `<span class="chr-num">${it.btn ? it.btn + ' ' : ''}${num}</span>${marks}${detail}`
+
+    + `<span class="chr-race"><span class="chr-num">${it.btn ? it.btn + ' ' : ''}${num}</span>${marks}</span>${detail}`
     + resultBar(it, tlByKey)
     + `<span class="chr-go">→</span></a>`;
   return row;

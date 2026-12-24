@@ -51,17 +51,19 @@
 <main class="page chronology-page">
   <section class="intro">
     <h1>한국 근현대사 연표</h1>
-    <p class="lede">1919년 임시정부부터 개헌·정변·항쟁과 선거를 시간순으로 한 줄에 놓았습니다.</p>
+    <p class="lede">1919년부터 지금까지의 주요 사건과 선거 결과입니다.</p>
   </section>
 
   <section class="chrono-controls">
-    <div class="seg" role="tablist" aria-label="표시 필터">
+    <input type="search" id="chrono-query" aria-label="연표 검색" placeholder="사건명, 인물 또는 연도 검색" hidden>
+    <div class="seg" role="group" aria-label="표시 필터">
       <button class="seg-btn is-active" data-filter="all">전체</button>
       <button class="seg-btn" data-filter="election">선거</button>
       <button class="seg-btn" data-filter="event">사건</button>
     </div>
-    <span id="chrono-range"></span>
     <span id="chrono-count" class="chrono-count" aria-live="polite"></span>
+    <button type="button" id="chrono-reset" hidden>초기화</button>
+    <span id="chrono-range"></span>
   </section>
 
   <section class="chrono-viz">
@@ -129,7 +131,7 @@
       <li><span class="cx-d">1963-11-26</span> <a href="/archive/6th-general-1963/">6대 총선</a> <span class="cx-w">민주공화당</span></li>
       <li><span class="cx-d">1963-10-15</span> <a href="/archive/5th-pres-1963/">5대 대선</a> <span class="cx-w">박정희 · 민주공화당</span></li>
       <li><span class="cx-d">1961-05-16</span> 5·16 군사정변 <span class="cx-t">정변</span></li>
-      <li><span class="cx-d">1960-08-12</span> <a href="/archive/4th-pres-1960/">4대 대선</a> <span class="cx-w">윤보선 · 민주당(1955)</span></li>
+      <li><span class="cx-d">1960-08-12</span> <a href="/archive/4th-pres-1960-08/">4대 대선</a> <span class="cx-w">윤보선 · 민주당(1955)</span></li>
       <li><span class="cx-d">1960-07-29</span> <a href="/archive/5th-general-1960/">5대 총선</a> <span class="cx-w">민주당(1955)</span></li>
       <li><span class="cx-d">1960-04-19</span> 4·19 혁명 <span class="cx-t">항쟁</span></li>
       <li><span class="cx-d">1960-03-15</span> <a href="/archive/4th-pres-1960/">4대 대선</a> <span class="cx-w">이승만 · 자유당</span></li>

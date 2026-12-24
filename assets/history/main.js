@@ -30,13 +30,13 @@ function renderHistoryLegend() {
     }
     return;
   }
-  // 대선은 detail-pane(우측 그래프) 아래로 이동, 그 외는 viz 안 기본 위치
+  // 대선은 detail-pane(우측 그래프) 아래로 이동, 지선은 지도 위 전체 폭
   const detailPane = $('#detail-pane');
   const vizParent = detailPane?.parentElement;
   if (type === 'presidential' && detailPane && el.parentElement !== detailPane) {
     detailPane.appendChild(el);
-  } else if (type !== 'presidential' && vizParent && el.parentElement !== vizParent) {
-    vizParent.insertBefore(el, detailPane);
+  } else if (type !== 'presidential' && vizParent) {
+    vizParent.before(el);
   }
   const parties = new Set();
   if (type === 'presidential') {
@@ -47,7 +47,7 @@ function renderHistoryLegend() {
     }
   } else if (type === 'local') {
     // 광역단체장은 sido, 기초단체장은 sigungu
-    const list = (state.results?.sido || []).concat(state.results?.sigungu || []);
+    const list = activeOfficeData()?.sigungu || [];
     for (const r of list) {
       const w = (r.candidates || [])[0];
       if (w?.party) parties.add(w.party);
@@ -117,6 +117,53 @@ function renderSeatsCard(el, district) {
 }
 
 // 현재 단위에 맞는 hex 렌더 + detail
+// 직접 방문한 회차의 정적 자료는 보존하되 다른 회차를 볼 때 섞이지 않게 한다.
+function syncHistoryPage(election) {
+  if (!election) return;
+  const initial = window.__INITIAL_STATE__;
+  const same = initial && initial.type === state.type && initial.n === state.n
+    && !state.variant && (state.type !== 'local' || initial.office === state.office);
+  const main = $('main.page');
+  if (state.results || !same) main.classList.add('history-ready');
+  const ready = main.classList.contains('history-ready');
+  if (ready) {
+    const round = election.btn || `${state.n}${state.type === 'local' ? '회' : '대'}`;
+    const title = `${round} ${TYPE_LABEL[state.type].short}` + (state.type === 'local' ? ' ' + state.office : '');
+    $('.intro h1').textContent = title;
+    document.title = `${title} 선거 결과 | polis`;
+    const records = $('#history-records');
+    if (records) records.hidden = !same;
+  }
+}
+
+function setupHistoryLayout() {
+  const viz = $('.viz');
+  const sections = [...document.querySelectorAll('main > #hx-map-figures, main > [id^="hx-round-table"]')];
+  if (sections.length) {
+    const records = document.createElement('details');
+    records.id = 'history-records';
+    records.innerHTML = '<summary>이 선거의 결과표와 지도</summary>';
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    records.open = !!target && sections.some(sec => sec.contains(target));
+    records.append(...sections);
+    viz.after(records);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'history-actions';
+  viz.after(actions);
+  for (const el of [$('#lens-switcher-host'), $('.hist-copy-link')]) {
+    if (el) actions.append(el);
+  }
+  const start = $('.hs-start');
+  if (start) {
+    const more = document.createElement('details');
+    more.className = 'hist-more';
+    more.innerHTML = '<summary>다른 선거와 지역 찾기</summary>';
+    start.before(more);
+    more.append(start);
+  }
+}
+
 async function renderAll() {
   const unit = activeUnit(state.type, state.office, state.results);
   // 간선 카드 — 전용 컨테이너(#indirect-card)에 그린다. 매 렌더 시작에 숨김·비움해 회차 전환 시
@@ -130,15 +177,13 @@ async function renderAll() {
   if (icard) { icard.hidden = true; icard.innerHTML = ''; }
   // 간선(국회·통대·선거인단) 대선 — 지역별 개표가 없어 지도 대신 "어떤 선거였는지" 정보 카드.
   const elMeta0 = currentEl();
-  // 선거별 렌즈 전환 바 — 같은 선거의 종합 결과(archive)·여론조사 vs 실제(polls)로 이동.
-  if (window.LensSwitcher && elMeta0 && elMeta0.date) {
-    window.LensSwitcher.mount({ current: 'history', type: state.type, n: state.n, date: elMeta0.date });
-  }
+  syncHistoryPage(elMeta0);
   if (state.type === 'presidential' && elMeta0?.indirect && state.results) {
     $('#hex')?.toggleAttribute('hidden', true);
     $('#hex2')?.toggleAttribute('hidden', true);
     $('#geomap')?.toggleAttribute('hidden', true);
     $('#enc-seg')?.toggleAttribute('hidden', true);
+    $('#hist-region-select').hidden = true;
     if (icard) { icard.hidden = false; icard.innerHTML = renderIndirectCard(elMeta0, activeOfficeData()?.national); }
     renderDetail();
     renderHistoryLegend();
@@ -177,6 +222,7 @@ async function renderAll() {
     if (geoAvailable) encOpts.push({ key: 'geo', label: '지도' });
   }
   renderEncSeg(encOpts);
+  renderRegionSelect(unit);
   if (showGeo) {
     if (state.type === 'local') await renderLocalGeoMap(unit);
     else if (state.type === 'presidential') await renderPresGeoMap();
@@ -226,7 +272,7 @@ function renderRoundsSeg() {
     const option = document.createElement('option');
     option.value = JSON.stringify([e.n, e.variant || null]);
     const round = e.btn || `${e.n}${state.type === 'local' ? '회' : '대'}`;
-    option.textContent = `${e.date.slice(0, 4)}년 (${round}${!e.variant && !available.includes(e.n) ? ', 데이터 미수집' : ''})`;
+    option.textContent = `${e.date.slice(0, 4)}년 (${round}${!e.file && !available.includes(e.n) ? ', 데이터 미수집' : ''})`;
     select.appendChild(option);
   }
   select.addEventListener('change', () => setRound(...JSON.parse(select.value)));
@@ -247,7 +293,12 @@ function updateOfficeAvailability(n) {
 }
 
 // restore: URL 복원(초기 진입·뒤로가기)일 때 {sel, zoom} — 선택을 지우지 않고 렌더 뒤 줌을 되살린다.
+let roundRequest = 0;
 async function setRound(n, variant = null, restore = null) {
+  const request = ++roundRequest;
+  const type = state.type;
+  const loadingEl = $('#loading');
+  if (loadingEl) loadingEl.hidden = true;
   state.n = n;
   state.variant = variant || null;
   state.selected = restore ? (restore.sel || null) : null;
@@ -257,6 +308,10 @@ async function setRound(n, variant = null, restore = null) {
   if (select) select.value = JSON.stringify([n, variant || null]);
   const el = currentEl();
   if (el) {
+    const archive = state.archives.find(a => a.type === state.type && a.n === n && a.date === el.date);
+    if (window.LensSwitcher) {
+      window.LensSwitcher.mount({ current: 'history', type: state.type, n, date: el.date, id: archive?.slug });
+    }
     $('#election-date').textContent = `${el.date}${el.note ? ' (' + el.note + ')' : ''}`;
     // 정당색 시대 맥락 — 회차 변경할 때마다 그 회차 날짜로 partyColor periods 활성.
     if (typeof setPartyColorContext === 'function') setPartyColorContext(el.date);
@@ -273,10 +328,10 @@ async function setRound(n, variant = null, restore = null) {
 
   state.results = null;
   // 첫 로드만 로딩 표시 — 180ms 넘게 걸릴 때만(빠른 로드 깜빡임 방지). 캐시 히트는 위에서 즉시 return.
-  const loadingEl = $('#loading');
-  const loadingTimer = setTimeout(() => { if (loadingEl) loadingEl.hidden = false; }, 180);
+  let results = null;
+  const loadingTimer = setTimeout(() => { if (request === roundRequest && loadingEl) loadingEl.hidden = false; }, 180);
   // 1차: election 메타에 file 지정(예 4대 윤보선·3·15) 우선, 없으면 새 schema path.
-  const newPath = el?.file ? `data/results/${el.file}` : newSchemaPath(state.type, n);
+  const newPath = el?.file ? `data/results/${el.file}` : newSchemaPath(type, n);
   if (newPath) {
     try {
       const raw = await loadJson(newPath);
@@ -288,23 +343,25 @@ async function setRound(n, variant = null, restore = null) {
           raw.races = (raw.races || []).concat(sub.races || []);
         } catch {} // sigungu 파일 없으면 main race만으로 진행
       }
-      state.results = adaptNewSchema(raw, state.type);
+      results = adaptNewSchema(raw, type);
     } catch (e) {
       // 2차 fallback: 옛 path
       try {
-        state.results = await loadJson(`data/results/${state.type}_${n}.json`);
+        results = await loadJson(`data/results/${type}_${n}.json`);
       } catch {
-        state.results = null;
+        results = null;
       }
     }
   } else {
     try {
-      state.results = await loadJson(`data/results/${state.type}_${n}.json`);
+      results = await loadJson(`data/results/${type}_${n}.json`);
     } catch {
-      state.results = null;
+      results = null;
     }
   }
   clearTimeout(loadingTimer);
+  if (request !== roundRequest) return;
+  state.results = results;
   if (loadingEl) loadingEl.hidden = true;
   // 이 회차 결과가 바뀌었어도(같은 세션) 다시 안 받게 캐시. 회차당 1회만 페치.
   if (state.results) state.roundCache.set(cacheKey, state.results);
@@ -336,7 +393,9 @@ function propSystemInfo(n) {
 function renderDetail() {
   const pane = $('#detail-pane');
   const el = currentEl();
-  // 회차 아카이브 링크는 상단 렌즈 바('종합 결과')가 담당 — detail 패널 banner 제거.
+  const regions = $('#hist-region-select');
+  regions.value = encodeSel(state.selected) || '';
+  if (regions.selectedIndex < 0) regions.selectedIndex = 0;
 
   if (!state.results) {
     pane.innerHTML = `<div class="detail-empty">
@@ -472,6 +531,8 @@ function renderDetail() {
 
   // 선택된 지역 결과 (시도/시군구/지역구)
   if (state.selected) {
+    const summary = html;
+    html = '';
     const isSido = !state.selected.name;
     const isDistrict = state.selected.kind === 'district';
     const result = isSido
@@ -522,6 +583,7 @@ function renderDetail() {
     } else {
       html += `<div class="detail-empty">이 지역 데이터 없음</div>`;
     }
+    html += summary;
   } else {
     // 선택 X — '박빙 top 5' 시군구/지역구 highlight (격차 작은 순)
     const closeRaces = computeCloseRaces();
@@ -759,16 +821,56 @@ function renderEncSeg(options) {
   }
 }
 
+// 지도의 작은 칸을 누르지 않고도 같은 지역 결과를 선택할 수 있다.
+let regionRows;
+function renderRegionSelect(unit) {
+  const select = $('#hist-region-select');
+  const data = activeOfficeData();
+  const rows = unit === 'district' ? data?.district : data?.sigungu;
+  select.hidden = !rows?.length;
+  if (select.hidden) return;
+  if (regionRows === rows && select.dataset.unit === unit) {
+    select.hidden = select.options.length <= 1;
+    return;
+  }
+  regionRows = rows;
+  select.dataset.unit = unit;
+  const names = new Map();
+  const date = currentEl()?.date;
+  for (const row of rows) {
+    if (!row.sido || (unit !== 'sido' && !row.name)) continue;
+    const name = unit === 'sido' ? null : row.name;
+    const label = periodSidoName(row.sido, date) + (name ? ' · ' + fmtUnitName(name) : '');
+    names.set(encodeSel({sido: row.sido, name, kind: unit}), label);
+  }
+  const area = {sido: '시도', sigungu: '시군구', district: '선거구'}[unit];
+  const options = [...names].sort((a,b) => a[1].localeCompare(b[1], 'ko'));
+  select.replaceChildren(new Option(area + ' 선택', ''), ...options.map(([key, label]) => new Option(label, key)));
+  select.hidden = !options.length;
+}
+
 // === Bootstrap ===
 async function init() {
   enablePinchZoom($('#hex'));
   enablePinchZoom($('#hex2'));
-  // 통합 인코딩 토글(균등/지도·격자/원형)을 지도 위(우상단)로 — 폴·아카이브와 통일. id 유지라 가시성 토글 그대로.
+  // 지도와 조작 버튼은 서로 가리지 않도록 분리한다.
   (function () {
     const viz = document.querySelector('.viz'), enc = $('#enc-seg');
     if (!viz || !enc) return;
     const tg = document.createElement('div'); tg.className = 'hist-viz-toggles';
     tg.appendChild(enc);
+    const regions = document.createElement('select');
+    regions.id = 'hist-region-select';
+    regions.hidden = true;
+    regions.setAttribute('aria-label', '지역별 결과 선택');
+    regions.addEventListener('change', async () => {
+      state.selected = parseSel(regions.value);
+      await renderAll();
+      if (state.selected && matchMedia('(max-width: 900px)').matches) {
+        $('.result-card')?.scrollIntoView({block: 'nearest'});
+      }
+    });
+    tg.append(regions);
     // 링크 복사 — URL이 회차·방식·선택·줌을 담고 있으므로 지금 화면 그대로 보낸다(Extract).
     if (window.FigureTools) {
       const b = document.createElement('button');
@@ -782,7 +884,7 @@ async function init() {
       });
       tg.appendChild(b);
     }
-    viz.appendChild(tg);
+    viz.before(tg);
   })();
   // 모바일 핀치 힌트 — 한 번만, 첫 터치/5초 후 사라짐.
   if (matchMedia('(hover: none)').matches) {
@@ -797,14 +899,17 @@ async function init() {
       setTimeout(kill, 5000);
     }
   }
-  const [elections, hex, hexLegacy, hexPres, hexLocal, manifest] = await Promise.all([
+  const [elections, hex, hexLegacy, hexPres, hexLocal, manifest, archives] = await Promise.all([
     loadJson('data/elections.json'),
     loadJson('data/geo/sigungu_hex.json'),
     loadJson('data/geo/sigungu_hex_legacy.json').catch(() => null),
     loadJson('data/geo/sigungu_hex_pres.json').catch(() => null),
     loadJson('data/geo/sigungu_hex_local.json').catch(() => null),
     loadJson('data/results/manifest.json').catch(() => ({ presidential: [], national_assembly: [], local: [] })),
+    loadJson('data/archive_index.json').catch(() => []),
   ]);
+  state.archives = archives;
+  setupHistoryLayout();
   state.elections = elections;
   state.elections._available = manifest;
   state.hexData = hex;
@@ -843,7 +948,10 @@ async function init() {
       state.display = 'hex';
       state.sizing = typeDefaultSizing(state.type);
     }
-    if (s.n != null) return setRound(s.n, null, { sel: s.sel, zoom: s.zoom });
+    if (s.n != null) {
+      const variant = state.elections[state.type]?.elections.find(e => e.n === s.n && e.variant === s.variant)?.variant;
+      return setRound(s.n, variant, { sel: s.sel, zoom: s.zoom });
+    }
     // n 없는 진입(/history.html)은 setType이 기본 회차로 setRound까지 했다.
     if (!first && !typeChanged) return renderAll();
   };

@@ -56,10 +56,10 @@ def write_block(page: Path, name: str, body: str, note: str) -> bool:
 
 
 # ── 연표 ───────────────────────────────────────────────────────────────────
-ARCH = {"presidential": "pres", "national_assembly": "general", "local": "local"}
-
-
 def chrono_body() -> str:
+    # 같은 해 두 번 치른 4대 대선도 구분하도록 연도 대신 선거일을 쓴다.
+    slugs = {(a["type"], a["n"], a["date"]): a["slug"]
+             for a in load("data/archive_index.json", [])}
     rounds = (load("data/timeline.json", {}) or {}).get("rounds") or []
     # history_events.json은 {republics, governments, events} 묶음이다 —
     # 리스트인 줄 알고 곧장 돌다가 문자열 키를 만나 죽었다.
@@ -69,9 +69,7 @@ def chrono_body() -> str:
     for r in rounds:
         if r.get("upcoming") or not r.get("date"):
             continue
-        n, kind, yr = r.get("n"), r.get("kind"), r["date"][:4]
-        slug = f"{n}{'st' if n % 10 == 1 and n % 100 != 11 else 'nd' if n % 10 == 2 and n % 100 != 12 else 'rd' if n % 10 == 3 and n % 100 != 13 else 'th'}-{ARCH.get(kind, '')}-{yr}" \
-            if isinstance(n, int) and kind in ARCH else ""
+        slug = slugs.get((r.get("kind"), r.get("n"), r["date"]))
         href = f"/archive/{slug}/" if slug and (ROOT / "archive" / slug / "index.html").exists() else ""
         who = " · ".join(x for x in (r.get("winner"), r.get("winner_party")) if x)
         label = esc(r.get("label") or "")

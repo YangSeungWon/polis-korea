@@ -8,6 +8,7 @@
   const TYPE_WORD = { presidential: 'pres', national_assembly: 'general', local: 'local' };
   function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function deriveId(type, n, date) {
+    if (type === 'presidential' && date === '1960-08-12') return '4th-pres-1960-08';
     const w = TYPE_WORD[type];
     if (!w || n == null || !date) return null;
     return `${ordinal(Number(n))}-${w}-${String(date).slice(0, 4)}`;
@@ -42,7 +43,8 @@
     const hasHistory = offices !== null
       || (Array.isArray(man[type]) && man[type].includes(Number(n)));
     const historyHref = `/history/${type.replace(/_/g, '-')}/${n}/`
-      + (offices && offices.length ? `${offices[0]}/` : '');
+      + (offices && offices.length ? `${offices[0]}/` : '')
+      + (id === '4th-pres-1960' ? '?variant=315' : '');
     const lenses = [
       { key: 'archive', label: '종합 결과', href: `/archive/${id}/`, on: true },
       { key: 'polls', label: '여론조사 vs 실제', href: `/polls/${id}/`, on: hasPolls },

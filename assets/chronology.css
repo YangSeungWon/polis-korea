@@ -46,9 +46,9 @@
   border-radius: 50%;
   transform: translateX(-7px);
 }
-.chr-era-yr { font-variant-numeric: tabular-nums; color: var(--ink-mute); font-size: 0.82em; min-width: 34px; }
+.chr-era-yr { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 14px; min-width: 34px; }
 .chr-era-name { font-weight: 800; font-size: 1.06em; letter-spacing: -0.01em; }
-.chr-era-note { color: var(--ink-mute); font-size: 0.82em; }
+.chr-era-note { color: var(--ink-soft); font-size: 14px; }
 
 /* 정부(행정부) 하위 구분 — 공화국보다 작게, 정당색 마디 */
 .chr-gov {
@@ -69,10 +69,10 @@
   box-shadow: 0 0 0 1.5px var(--gc, var(--rule-strong));
   transform: translateX(-6px);
 }
-.chr-gov-yr { font-variant-numeric: tabular-nums; color: var(--ink-mute); font-size: 0.78em; min-width: 34px; }
+.chr-gov-yr { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 14px; min-width: 34px; }
 .chr-gov-name { font-weight: 700; font-size: 0.96em; color: var(--ink); text-decoration: none; }
 .chr-gov-name.chr-wiki { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px; border-radius: 5px; }
-.chr-gov-pres { color: var(--ink-mute); font-size: 0.8em; }
+.chr-gov-pres { color: var(--ink-soft); font-size: 14px; }
 
 /* 행 공통 */
 .chr-row {
@@ -80,18 +80,18 @@
   display: grid;
   grid-template-columns: var(--rail) 24px 1fr;
   align-items: center;
-  min-height: 30px;
+  min-height: 50px;
   padding: 1px 0;
 }
 .chr-row.is-hidden, .chr-era.is-hidden, .chr-gov.is-hidden { display: none; }
 .chrono-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.chrono-count { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chrono-count { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .chr-date {
   text-align: right; padding-right: 14px;
-  font-variant-numeric: tabular-nums; line-height: 1.05;
+  font-variant-numeric: tabular-nums; line-height: 1.25;
 }
-.chr-date b { font-size: 0.9em; }
-.chr-date small { display: block; color: var(--ink-mute); font-size: 0.7em; }
+.chr-date b { font-size: 16px; }
+.chr-date small { display: block; color: var(--ink-soft); font-size: 14px; }
 
 /* 레일 위 마디 */
 .chr-node {
@@ -103,21 +103,20 @@
 .chr-election .chr-node { border-color: var(--pc, var(--rule-strong)); }
 
 /* 본문 */
-.chr-body { display: inline-flex; align-items: center; gap: 7px; padding: 3px 2px; min-width: 0; }
+.chr-body { display: inline-flex; align-items: center; gap: 7px; padding: 9px 2px; min-width: 0; }
 
 /* 사건 — 위키 링크 */
-.chr-event .chr-title { color: var(--ink-soft); font-size: 0.92em; }
+.chr-event .chr-title { color: var(--ink); font-size: 16px; }
 .chr-wiki { text-decoration: none; border-radius: 5px; transition: background .12s; }
 .chr-wiki:hover { background: var(--bg2); }
 .chr-wiki:hover .chr-title { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-.chr-ext { color: var(--ink-mute); font-size: 0.74em; opacity: .7; }
+.chr-ext { color: var(--ink-soft); font-size: 14px; }
 
 /* 선거 — 상세 링크 */
 .chr-link { text-decoration: none; border-radius: 6px; transition: background .12s; }
 .chr-link:hover { background: var(--bg2); }
-.chr-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
-.chr-num { font-weight: 700; font-size: 0.9em; color: var(--ink); white-space: nowrap; }
-.chr-winner { color: var(--ink-soft); font-size: 0.88em; }
+.chr-num { font-weight: 700; font-size: 16px; color: var(--ink); white-space: nowrap; }
+.chr-winner { color: var(--ink); font-size: 16px; }
 .chr-link:hover .chr-winner { color: var(--ink); }
 /* 작은 100% 결과 바 — 우측 정렬(행마다 세로로 정렬돼 비교 쉬움).
    정렬은 유지하되 거리는 묶는다: 정렬을 버리면 회차 간 비교가 안 되고,
@@ -130,17 +129,17 @@
   box-shadow: inset 0 0 0 1px rgba(10, 14, 26, 0.06);
 }
 .chr-bar > span { display: block; min-width: 1px; }
-.chr-go { color: var(--ink-mute); font-size: 0.8em; margin-left: 4px; opacity: 0; transition: opacity .12s; }
+.chr-go { color: var(--ink-soft); font-size: 14px; margin-left: 4px; opacity: 0; transition: opacity .12s; }
 .chr-link:hover .chr-go { opacity: 1; }
-.chr-mk { font-size: 0.66em; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
-.chr-mk.ind { background: var(--bg2); color: var(--ink-mute); border: 1px solid var(--rule); }
+.chr-mk { font-size: 14px; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
+.chr-mk.ind { background: var(--bg2); color: var(--ink-soft); border: 1px solid var(--rule); }
 .chr-mk.ann { background: rgba(230,30,43,0.12); color: #c0392b; }
 
 /* 태그 chip (사건 분류) */
 .chr-tag {
-  font-size: 0.66em; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
   flex: 0 0 auto; letter-spacing: -0.02em;
-  background: var(--bg2); color: var(--ink-mute); border: 1px solid var(--rule);
+  background: var(--bg2); color: var(--ink-soft); border: 1px solid var(--rule);
 }
 .chr-tag.tg-state   { background: #eef1f6; color: #46506a; }
 .chr-tag.tg-war     { background: #3a3f4b; color: #fff; border-color: transparent; }
@@ -169,6 +168,34 @@
   .chrono { --rail: 56px; }
   /* 좁은 화면에선 폭 제한이 오히려 방해 — 있는 폭을 다 쓴다. */
   .chr-body { max-width: none; }
-  .chr-winner { font-size: 0.82em; }
+  .chr-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; }
+  .chr-race { grid-column: 1 / -1; }
+  .chr-bar { width: 54px; }
+  .chr-winner { font-size: 15px; word-break: keep-all; overflow-wrap: anywhere; }
+  .chr-go { display: none; }
   .chr-era-note { display: none; }
+}
+
+.chr-race { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chr-event .chr-title { word-break: keep-all; overflow-wrap: anywhere; }
+.chr-event .chr-body { align-items: baseline; }
+.chr-tag, .chr-mk { border-radius: 4px; }
+.chr-era, .chr-gov { flex-wrap: wrap; }
+.chr-body:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#chrono-query {
+  flex: 1 0 100%; min-width: 0; width: 100%; padding: 11px 12px; font: inherit;
+  font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--ink-soft); border-radius: 5px;
+}
+#chrono-query::placeholder { color: var(--ink-soft); }
+#chrono-reset {
+  font: inherit; font-size: 15px; font-weight: 600; background: transparent; border: 0;
+  color: var(--ink); padding: 9px 0; text-decoration: underline; cursor: pointer;
+}
+#chrono-range { flex: 1 1 255px; font-size: 15px; gap: 12px; padding: 6px 0; }
+#chrono-range .rf-track { flex: 1; min-width: 90px; margin-inline: 6px; }
+.chrono-controls .seg-btn { font-size: 16px; min-height: 44px; }
+@media (max-width: 560px) {
+  .chrono-controls { gap: 8px 12px; }
+  .chrono-controls .seg-btn { padding-inline: 9px; }
+  #chrono-range { flex-basis: 100%; }
 }
