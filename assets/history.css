@@ -267,14 +267,6 @@
   .indirect-card .ind-row { grid-template-columns: 1fr auto; gap: 6px; }
   .indirect-card .ind-bar { grid-area: 2 / 1 / 3 / -1; }
 }
-/* 좁은 시도 지도에서는 이름을 남기고 득표율은 선택한 지역 상세에서 보여준다. */
-#hex .gov-hex-pct { opacity: 1; }
-@media (max-width: 600px) {
-  #hex .gov-hex-label { font-size: 18px; transform: translateY(2px); }
-  #hex .gov-hex-name { font-size: 16px; transform: translateY(6px); }
-  #hex .gov-hex-label.long-label, #hex .gov-hex-name.long-label { font-size: 13px; }
-  #hex .gov-hex-pct { display: none; }
-}
 @media (max-width: 365px) {
   .history-ready .controls .seg-btn { font-size: 15px; padding-inline: 6px; }
 }

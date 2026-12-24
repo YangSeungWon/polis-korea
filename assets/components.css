@@ -345,6 +345,15 @@
 .gov-hex-name { fill: var(--bg); text-anchor: middle; pointer-events: none; }
 .gov-hex-pct { fill: var(--bg); opacity: 0.85; text-anchor: middle; pointer-events: none; }
 
+/* 좁은 시도 지도에서는 이름을 남기고 득표율은 선택한 지역 상세에서 보여준다. */
+#hex .gov-hex-pct { opacity: 1; }
+@media (max-width: 600px) {
+  #hex .gov-hex-label { font-size: 18px; transform: translateY(2px); }
+  #hex .gov-hex-name { font-size: 16px; transform: translateY(6px); }
+  #hex .gov-hex-label.long-label, #hex .gov-hex-name.long-label { font-size: 13px; }
+  #hex .gov-hex-pct { display: none; }
+}
+
 /* 선거별 렌즈 전환 바 — 같은 선거의 3가지 보기(종합/여론조사vs실제/역대 흐름) 사이 이동. 전 페이지 공용. */
 .lens-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
 .lens-label { font-size: 12px; font-weight: 700; color: var(--ink-mute); margin-right: 2px; }

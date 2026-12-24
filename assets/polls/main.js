@@ -61,17 +61,29 @@ function arrangePerElection() {
   const sel = (s) => document.querySelector(s);
   const intro = sel('.intro'); if (intro) intro.hidden = true;     // 허브 generic intro(여론조사) — election-intro가 대체
   const lede = sel('#poll-lede'); if (lede) lede.remove();          // per-election lede 제거
-  // 렌즈 토글을 선거 제목 오른쪽 한 행으로 — 아카이브(.ar-hero-top)와 통일.
-  const elIntro = sel('#election-intro'), h1 = sel('#poll-h1'), lensHost = sel('#lens-switcher-host');
-  if (elIntro && h1 && lensHost) {
-    const row = document.createElement('div'); row.className = 'poll-hero-top';
-    h1.parentNode.insertBefore(row, h1);
-    row.appendChild(h1); row.appendChild(lensHost);   // h1 왼쪽 · 렌즈 오른쪽
+  const summary = sel('.pe-round');
+  const viz = sel('.viz');
+  let sources = null;
+  if (summary && viz) {
+    viz.id = 'poll-viz';
+    sources = document.createElement('section');
+    sources.id = 'poll-sources';
+    sources.className = 'pe-static';
+    sources.innerHTML = '<h2 class="pe-static-title">비교표와 조사 출처</h2>';
+    sources.append(...summary.querySelectorAll(':scope > details, :scope > .pe-static-links'));
+    const jump = document.createElement('a');
+    jump.className = 'pe-jump';
+    // <base href="/"> 때문에 해시만 쓰면 홈페이지로 나간다. 지도 선택도 보존한다.
+    jump.href = location.pathname + location.search + '#poll-sources';
+    jump.addEventListener('click', () => {
+      jump.href = location.pathname + location.search + '#poll-sources';
+    });
+    jump.textContent = '비교표와 조사 출처 ↓';
+    summary.append(jump);
   }
-  // 위→아래: 선거 제목+렌즈 · 컨트롤 · viz · (하단 네비) 선거별 타임라인 · 최근조사 · 메타 · 푸터(출처/고지/용어).
-  // 안 옮긴 요소는 상대적으로 위로 떠버리므로 푸터까지 명시적으로 맨 끝에.
-  [elIntro, sel('.controls'), sel('.viz'), sel('.poll-index-sec'), sel('#recent-polls'),
-    sel('#post-banner'), sel('footer.foot')]
+  // 조사 요약 다음에 선거별 지도와 차트를 두고, 근거 자료와 다른 선거는 아래에서 찾는다.
+  [sel('#election-intro'), sel('.controls'), viz, sources, sel('#lens-switcher-host'),
+    sel('.poll-index-sec'), sel('#recent-polls'), sel('#post-banner'), sel('footer.foot')]
     .forEach((el) => { if (el) main.appendChild(el); });
 }
 
@@ -134,7 +146,7 @@ async function init() {
   setView(view0);  // 기본 hex (prerender가 view 주입 시 그것)
   if (state.selectedSido) renderDetail();
   // 지선 per-election 페이지 — 선거 무렵 국정·정당 지지 배경(허브는 election 없어 no-op)
-  if (window.PollClimate) PollClimate.mount({ after: 'election-intro' });
+  if (window.PollClimate) PollClimate.mount({ after: 'poll-viz' });
 }
 
 init();

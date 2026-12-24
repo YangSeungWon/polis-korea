@@ -72,8 +72,7 @@
   box-shadow: 0 4px 14px var(--shadow, rgba(0,0,0,0.3)); max-width: 240px;
   font-variant-numeric: tabular-nums;
 }
-#tk-tip b { color: #fff; font-weight: 700; }
-:root[data-theme="dark"] #tk-tip b, .tk-tip b { color: var(--ink); }
+#tk-tip b { color: inherit; font-weight: 700; }
 #tk-tip .tk-tip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
 #tk-tip .tk-tip-src { display: block; margin-top: 3px; font-size: 14px; opacity: 1; font-variant-numeric: normal; }
 .tk-chart svg { cursor: crosshair; }
@@ -83,12 +82,38 @@
 .tk-summary { margin: 0 0 26px; }
 .tk-sum-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,420px),1fr)); gap: 18px 42px; }
 .tk-sum-item { border-top: 2px solid var(--ink); padding-top: 12px; word-break: keep-all; }
-.tk-sum-label { font-size: 17px; font-weight: 600; margin: 0; }
-.tk-sum-value { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: clamp(21px, 6vw, 28px); font-weight: 700; letter-spacing: -.035em; margin: 4px 0; }
-.tk-sum-sub { font-size: 16px; }
+.tk-sum-item table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+.tk-sum-item caption { text-align: left; font-size: 19px; font-weight: 700; }
+.tk-sum-item :is(th,td) { padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.tk-sum-item th:first-child { width: 36%; text-align: left; }
+.tk-sum-item td:first-of-type { width: 25%; }
+.tk-sum-item thead th { color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+.tk-sum-item tbody th { font-size: 16px; font-weight: 600; }
+.tk-sum-item td:first-of-type { font-weight: 700; font-size: clamp(19px, 5vw, 23px); }
+.tk-sum-item td:last-child { font-size: 15px; }
 .tk-sum-date { color: var(--ink-soft); font-size: 14px; margin-top: 8px; }
 .tk-sum-meta { margin-top: 16px; border-block: 1px solid var(--rule-strong); font-size: 16px; }
 .tk-sum-meta summary { padding: 11px 0; font-weight: 600; cursor: pointer; }
 .tk-sum-meta p { max-width: 66ch; margin: 0 0 14px; }
 
-.tk-sum-sub span { display: inline-block; }
+
+.tk-section-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
+.tk-section-meta { grid-column: 1 / -1; grid-row: 2; }
+.tk-section-head .fig-tool { grid-column: 2; grid-row: 1; font-size: 14px; min-height: 36px; color: var(--ink); }
+.tk-period { display: inline-flex; margin: 6px 0 12px; }
+.tk-period button { font-size: 15px; padding-inline: 14px; min-height: 44px; }
+.tk-period .seg-btn[aria-pressed="true"], .tk-period .seg-btn[aria-pressed="true"]:hover { background: var(--ink); color: var(--bg); }
+.tk-chart.tk-recent svg.tk-axisfix { display: none; }
+.tk-chart.tk-recent svg.tk-body { height: auto; width: 100%; }
+.tk-chart.tk-recent .tk-scroll { overflow: hidden; }
+.tk-legend { font-size: 15px; }
+.tk-lean-tbl { font-size: 15px; }
+.tk-lean-tbl td { padding-block: 8px; }
+.tk-lean-tbl td.n, .tk-lean-tbl td.z, .tk-empty { color: var(--ink-soft); }
+@media (max-width: 360px) {
+  .tk-sum-item tbody th, .tk-sum-item td:last-child { font-size: 14px; }
+  .tk-lean-tbl :is(th,td) { padding-inline: 4px; }
+}
+.tk-trend-note { margin: 0 0 8px; font-size: 15px; line-height: 1.45; word-break: keep-all; }
+.tk-chart .tk-body text { font-variant-numeric: tabular-nums; }
+.tk-legend .tk-leg { color: var(--ink); }

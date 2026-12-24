@@ -68,11 +68,6 @@ function renderSidoHex() {
     onSelect: (sido) => { state.selected = { sido }; renderAll(); renderDetail(); },
     selected: (state.selected && !state.selected.name) ? state.selected.sido : null,
   });
-  // 공통 CSS의 고정 글자색보다 셀별 명도에 맞춰 계산한 색을 우선한다.
-  for (const text of svg.querySelectorAll('text[fill]')) {
-    text.style.fill = text.getAttribute('fill');
-    if (text.textContent.length >= 4) text.classList.add('long-label');
-  }
   if (typeof mountGapLegend === 'function') mountGapLegend(svg);
   // 줌은 history 자체 enablePinchZoom 사용(SvgViewport와 충돌 금지) — 포커스 전이용 셀만 저장.
   if (meta) svg._focusCells = meta.cells;

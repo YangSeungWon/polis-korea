@@ -510,15 +510,13 @@ def poll_accuracy_block(slug: str) -> str:
         if off == '_national' or not o.get('total'):
             continue
         pct = round(o['match'] / o['total'] * 100)
-        miss = [r['region'] for r in o['rows'] if r['hit'] is False]
-        s = (f'<b>{_esc(off)}</b>은 조사가 있던 {o["unit"]} {o["total"]}곳 중 '
-             f'<b>{o["match"]}곳</b>({pct}%)에서 여론조사 1위가 실제 1위와 같았습니다')
-        if 0 < len(miss) <= 4:
-            s += f'. 빗나간 곳은 {", ".join(_region_label(m) for m in miss)}입니다'
-        lede.append(s + '.')
+        lede.append(
+            f'<div class="pe-rate"><span>{_esc(off)}<small>{_esc(o["unit"])}</small></span>'
+            f'<span>{o["total"]}곳 중 <b>{o["match"]}곳</b></span><strong>{pct}%</strong></div>')
     if not lede:
         return ''
-    parts.append('<p class="pe-static-lede pe-acc">' + ' '.join(lede) + '</p>')
+    parts.append('<section class="pe-acc"><h2>조사 1위와 개표 1위가 같은 지역</h2>'
+                 + ''.join(lede) + '</section>')
 
     nat = e['offices'].get('_national')
     if nat and nat.get('rows'):
@@ -529,6 +527,7 @@ def poll_accuracy_block(slug: str) -> str:
             (f"{r['err']:+.1f}%P" if r.get('err') is not None else '—'),
         ] for r in nat['rows']]
         parts.append(
+            '<details class="pe-static-more"><summary>전국 후보별 조사 평균과 득표율</summary>'
             f'<p class="pe-static-lede">대선 조사는 대부분 전국 단위입니다. '
             f'선거일 이전 <b>{nat["window_days"]}일</b> 안의 전국 조사 '
             f'<b>{nat["n_polls"]}건</b>을 후보별로 가중치 없이 평균해 실제 득표와 견줍니다. '
@@ -544,6 +543,8 @@ def poll_accuracy_block(slug: str) -> str:
                 f'<ol class="pe-cite-list">{"".join(_cite_li(c) for c in cited)}</ol>'
                 f'<p class="pe-cite-note">그 밖의 사항은 중앙선거여론조사심의위원회 '
                 f'홈페이지를 참조하십시오.</p></details>')
+
+        parts.append('</details>')
 
     for off, o in e['offices'].items():
         if off == '_national' or not o.get('total'):
@@ -572,13 +573,15 @@ def poll_accuracy_block(slug: str) -> str:
                 f'<p class="pe-cite-note">그 밖의 사항은 중앙선거여론조사심의위원회 '
                 f'홈페이지를 참조하십시오.</p></details>')
         body = tbl + cite_html
-        # 20행이 넘으면 접는다. 접혀도 HTML에는 있으므로 색인·표시 의무 둘 다 충족한다.
-        if len(rows) > 20:
-            body = (f'<details class="pe-static-more"><summary>{_esc(off)} '
-                    f'{len(rows)}곳 표로 보기</summary>{body}</details>')
-        parts.append(body)
+        miss = [r['region'] for r in o['rows'] if r['hit'] is False]
+        if 0 < len(miss) <= 4:
+            body = f'<p>1위가 달랐던 지역은 {", ".join(_region_label(m) for m in miss)}입니다.</p>' + body
+        parts.append(f'<details class="pe-static-more"><summary>{_esc(off)} '
+                     f'{len(rows)}곳 비교표와 조사 출처</summary>{body}</details>')
 
-    parts.append(poll_map_figures(slug, e['name']))
+    figures = poll_map_figures(slug, e['name'])
+    if figures:
+        parts.append(f'<details class="pe-static-more"><summary>지도 모아 보기</summary>{figures}</details>')
 
     ag = e.get('agencies') or {}
     ag_rows = ag.get('rows') or []
@@ -588,6 +591,7 @@ def poll_accuracy_block(slug: str) -> str:
                 for r in ag_rows]
         oth = ag.get('other') or {}
         parts.append(
+            '<details class="pe-static-more"><summary>조사기관별 결과와 평균 오차</summary>'
             f'<p class="pe-static-lede">선거일 기준 '
             f'<b>{ag.get("window_days", 30)}일 안</b>의 조사만, {ag.get("min_polls", 3)}건 '
             f'이상인 기관만 싣습니다'
@@ -598,7 +602,7 @@ def poll_accuracy_block(slug: str) -> str:
             f'<b>조사 수 순</b>으로 싣습니다. 오차는 조사 1위 후보의 지지율과 그 정당의 '
             f'실제 득표율 차이입니다.</p>'
             + _rt.table_html('pe-acc-agency', '조사기관별',
-                             ['조사기관', '조사', '1위 적중', '평균 오차'], rows))
+                             ['조사기관', '조사', '1위 적중', '평균 오차'], rows) + '</details>')
     return ''.join(parts)
 
 
@@ -631,18 +635,16 @@ def poll_election_block(meta: dict, el: dict) -> str:
     ends = sorted(p['period_end'] for p in sel)
     agencies = sorted({p.get('agency', '') for p in sel if p.get('agency')})
     name = _esc(meta['name'])
-    li = ''.join(f'<li>{_esc(a)}</li>' for a in agencies[:8])
-    more = f'<li>외 {len(agencies) - 8}곳</li>' if len(agencies) > 8 else ''
+    li = ''.join(f'<li>{_esc(a)}</li>' for a in agencies)
     return (
-        f'<section class="pe-static"><h1 class="pe-static-title">{name} 여론조사</h1>'
-        f'<p class="pe-static-lede">{_esc(_ko_date(ends[0]))}부터 '
-        f'{_esc(_ko_date(ends[-1]))}까지 {len(agencies)}개 기관이 중앙선거여론조사심의위원회에 '
-        f'등록·공표한 조사 <b>{len(sel):,}건</b>을 실제 결과와 맞춰 봤습니다.</p>'
-        f'<p class="pe-static-lede">같은 지역이라도 기관마다 방법과 표본이 달라 '
-        f'숫자가 갈립니다.</p>'
-        f'<details class="pe-static-more"><summary>조사기관 목록</summary>'
-        f'<ul class="pe-agency-list">{li}{more}</ul></details>'
+        f'<section class="pe-static pe-round"><h1 class="pe-static-title">{name} 여론조사</h1>'
+        f'<p class="pe-static-lede">{_esc(ends[0])} ~ {_esc(ends[-1])}<br>'
+        f'{len(agencies)}개 기관 · 등록 조사 <b>{len(sel):,}건</b></p>'
         + poll_accuracy_block(meta['slug'])
+        + f'<details class="pe-static-more"><summary>조사기관 목록과 유의점</summary>'
+        f'<p>중앙선거여론조사심의위원회에 등록·공표한 조사입니다. '
+        f'조사기관마다 방법과 표본이 달라 같은 지역에서도 결과가 다를 수 있습니다.</p>'
+        f'<ul class="pe-agency-list">{li}</ul></details>'
         + f'<p class="pe-static-links"><a href="/archive/{_esc(meta["slug"])}/">'
         f'{name} 결과 아카이브 →</a></p></section>')
 

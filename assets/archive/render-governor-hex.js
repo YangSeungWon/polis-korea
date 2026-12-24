@@ -153,6 +153,13 @@
         t3.textContent = `${fmtPct(cell.win.pct, { digits: 1 })}`;
         g.appendChild(t3);
       }
+      // 역대 선거와 여론조사 지도의 셀 명도에 맞춘 글자색을 공통 스타일보다 우선한다.
+      if (isSvgHost) {
+        for (const text of g.querySelectorAll('text')) {
+          if (textCol) text.style.fill = textCol;
+          if (text.textContent.length >= 4) text.classList.add('long-label');
+        }
+      }
       g.dataset.region = cell.sido;   // brush.js 공통 키
       if (opts.onSelect) { g.style.cursor = cell.win ? 'pointer' : 'default'; g.addEventListener('click', () => opts.onSelect(cell.sido)); }
       svg.appendChild(g);

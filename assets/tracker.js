@@ -1,5 +1,5 @@
 // tracker.js — 선거에 안 묶이는 상시 지표 연속 시계열.
-//   ① 대통령 국정수행 평가(한국갤럽, approval_gallup.json) — 긍정/부정 + 임기 band.
+//   ① 대통령 국정수행 평가(여러 기관) — 긍정/부정 + 임기 band.
 //   ② 정당지지 연속(aggregated_*.json metric_type='정당지지' & 전국) — 주요정당 라인.
 //   ③ 차기 대선주자 선호(다자대결).  ③-c 장래 지도자 자유응답(한국갤럽 self, gallup_leaders.json).
 // parties.js(partyColor)·utils.js(PARTY_SHORT)·poll-stats.js(kernelSmooth) 의존.
@@ -13,63 +13,10 @@
     { name: '이재명', a: '2025-06-04', b: '2030-12-31' },
   ];
   const POS = '#1f7a4d', NEG = '#c0392b';
-  // 테마 인지 색 보정 — 다크 배경(#0d1018)에선 어두운 당색·긍부정색을 밝게 올려 선·라벨 가독성 확보
-  // (당색이 공식 다크 미대응이라 그대로면 거의 안 보임). 라이트에선 너무 밝은 색만 살짝 어둡게.
-  let _dark = null;
-  function isDark() {
-    if (_dark === null) {
-      const t = document.documentElement.getAttribute('data-theme');
-      _dark = t === 'dark' ? true : t === 'light' ? false
-        : matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return _dark;
-  }
-  function _rgb(hex) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
-    if (!m) return null;
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-  function _rgb2hsl([r, g, b]) {
-    r /= 255; g /= 255; b /= 255;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    let h = 0, s = 0; const l = (mx + mn) / 2;
-    if (mx !== mn) {
-      const d = mx - mn;
-      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-      h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      h /= 6;
-    }
-    return [h, s, l];
-  }
-  function _hsl2rgb(h, s, l) {
-    if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
-    const hue = (p, q, t) => {
-      if (t < 0) t += 1; if (t > 1) t -= 1;
-      if (t < 1 / 6) return p + (q - p) * 6 * t;
-      if (t < 1 / 2) return q;
-      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-      return p;
-    };
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
-    return [hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)].map((v) => Math.round(v * 255));
-  }
-  // 명도만 올려(채도 유지·약간 부스트) 다크 배경서 선명하게 — 흰색 혼합(허여멀개) 대신 HSL.
-  function legible(hex) {
-    const c = _rgb(hex);
-    if (!c) return hex;
-    let [h, s, l] = _rgb2hsl(c);
-    if (isDark()) {
-      if (l < 0.55) { l = 0.62; s = Math.min(1, s * 1.08 + 0.05); }  // 어두운 색 → 밝고 선명하게
-    } else if (l > 0.82) {
-      l = 0.7;  // 라이트 배경서 너무 밝은 색만 살짝 내림
-    }
-    const out = _hsl2rgb(h, s, l);
-    return `rgb(${out[0]},${out[1]},${out[2]})`;
-  }
-  // 테마 변경 시 차트 재렌더(legible는 _dark 캐시라 무효화 후 다시 그림). data-theme 속성·시스템 둘 다.
+  // 정당과 국정평가 모두 본문용 명도 대비 보정을 쓴다.
+  const legible = _textLegible;
   let _rerender = null;
-  function _onThemeChange() { _dark = null; if (_rerender) _rerender(); }
+  function _onThemeChange() { if (_rerender) _rerender(); }
   new MutationObserver(_onThemeChange).observe(document.documentElement,
     { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', _onThemeChange);
@@ -95,21 +42,43 @@
   const ym = (d) => d.slice(0, 7);
 
   // ---- 공통 축 ----
+  // 기간은 그리는 범위만 바꾼다. 추세 계산과 원본 CSV에는 전체 조사를 쓴다.
+  const recent = { 'tk-approval': true, 'tk-party': true };
+  function startDate(first, last, id) {
+    if (!recent[id]) return first;
+    const d = new Date(last);
+    d.setUTCFullYear(d.getUTCFullYear() - 1);
+    return Math.max(first, +d);
+  }
+  const chartWidth = id => recent[id]
+    ? Math.max(280, Math.min(960, document.getElementById(id).clientWidth)) : 960;
+
   function gridAxes(W, H, P, tMin, tMax, yMax, yStep, xOf, yOf, opts = {}) {
     let g = '';
     for (let v = 0; v <= yMax; v += yStep) {
       const y = yOf(v);
       g += `<line x1="${P.l}" y1="${y.toFixed(1)}" x2="${W - P.r}" y2="${y.toFixed(1)}" stroke="var(--rule,#e6e9ef)" stroke-width="0.5"/>`;
-      g += `<text x="${P.l - 6}" y="${(y + 3).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
+      g += `<text x="${P.l - 6}" y="${(y + 3).toFixed(1)}" font-size="14" fill="var(--ink-soft,#39465a)" text-anchor="end">${v}</text>`;
     }
     if (opts.noYears) return g;   // 차기주자: 연도선은 클러스터별 라벨로 별도 처리
+    if (opts.recent) {
+      const count = Math.max(2, Math.floor((W - P.l - P.r) / 78));
+      for (let i = 0; i <= count; i++) {
+        const t = tMin + (tMax - tMin) * i / count;
+        const x = xOf(t).toFixed(1);
+        const label = fmtD(t).slice(2, 7).replace('-', '.');
+        g += `<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H - P.b}" stroke="var(--rule)" stroke-dasharray="2 3"/>`;
+        g += `<text x="${x}" y="${H - 6}" font-size="14" fill="var(--ink-soft)" text-anchor="middle">${label}</text>`;
+      }
+      return g;
+    }
     const y0 = new Date(tMin).getFullYear(), y1 = new Date(tMax).getFullYear();
     for (let yr = y0; yr <= y1; yr++) {
       const t = Date.parse(`${yr}-01-01`);
       if (t < tMin || t > tMax) continue;
       const x = xOf(t);
       g += `<line x1="${x.toFixed(1)}" y1="${P.t}" x2="${x.toFixed(1)}" y2="${H - P.b}" stroke="var(--rule,#e6e9ef)" stroke-width="0.4" stroke-dasharray="2 3"/>`;
-      g += `<text x="${x.toFixed(1)}" y="${H - P.b + 14}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${yr}</text>`;
+      g += `<text x="${x.toFixed(1)}" y="${H - P.b + 14}" font-size="14" fill="var(--ink-soft,#39465a)" text-anchor="middle">${yr}</text>`;
     }
     return g;
   }
@@ -125,7 +94,7 @@
   function wrapChart(W, H, P, yMax, yStep, yOf, inner, aria) {
     let ax = `<rect x="0" y="0" width="${P.l}" height="${H}" fill="var(--bg,#fff)"/>`;
     for (let v = 0; v <= yMax; v += yStep) {
-      ax += `<text x="${P.l - 6}" y="${(yOf(v) + 3).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
+      ax += `<text x="${P.l - 6}" y="${(yOf(v) + 3).toFixed(1)}" font-size="14" fill="var(--ink-soft,#39465a)" text-anchor="end">${v}</text>`;
     }
     return `<svg class="tk-axisfix" viewBox="0 0 ${P.l} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${ax}</svg>`
       + `<div class="tk-scroll"><svg class="tk-body" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${aria}">${inner}</svg></div>`;
@@ -170,9 +139,9 @@
       const best = nearest(e);
       if (best) {
         tip.style.display = 'block';
-        tip.style.left = (e.clientX + 14) + 'px';
-        tip.style.top = (e.clientY + 12) + 'px';
         tip.innerHTML = `<span class="tk-tip-dot" style="background:${best.color}"></span>${best.tip}`;
+        tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, e.clientX + 14)) + 'px';
+        tip.style.top = Math.max(6, Math.min(innerHeight - tip.offsetHeight - 6, e.clientY + 12)) + 'px';
         svg.style.cursor = best.su ? 'pointer' : 'default';
       } else { tip.style.display = 'none'; svg.style.cursor = 'default'; }
     };
@@ -190,9 +159,10 @@
   function renderApproval(records) {
     if (!records.length) return `<div class="tk-empty">${emptyText('데이터 없음')}</div>`;
     const houseOf = {};   // house effect는 아래 표로만 노출 — 추세선엔 미적용(원자료 그대로).
-    const W = 960, H = 360, P = { l: 38, r: 64, t: 28, b: 22 };
-    const tMin = Math.min(...records.map((r) => ms(r.period_end)));
+    const W = chartWidth('tk-approval'), H = W < 600 ? 286 : 360;
+    const P = { l: 38, r: 44, t: 28, b: 26 };
     const tMax = Math.max(...records.map((r) => ms(r.period_end)));
+    const tMin = startDate(Math.min(...records.map(r => ms(r.period_end))), tMax, 'tk-approval');
     const yMax = 100;
     const xOf = (t) => P.l + (t - tMin) / (tMax - tMin || 1) * (W - P.l - P.r);
     const yOf = (v) => P.t + (1 - v / yMax) * (H - P.t - P.b);
@@ -204,12 +174,12 @@
       if (b <= a) return;
       const x0 = xOf(a), x1 = xOf(b);
       bands += `<rect x="${x0.toFixed(1)}" y="${P.t}" width="${(x1 - x0).toFixed(1)}" height="${H - P.t - P.b}" fill="${i % 2 ? 'var(--ink)' : 'transparent'}" opacity="${i % 2 ? 0.03 : 0}"/>`;
-      bands += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${P.t - 12}" font-size="14" font-weight="700" fill="var(--ink-soft,#5b6573)" text-anchor="middle">${p.name}</text>`;
+      if (x1 - x0 > 46) bands += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${P.t - 12}" font-size="14" font-weight="700" fill="var(--ink-soft,#5b6573)" text-anchor="middle">${p.name}</text>`;
       bands += `<line x1="${x0.toFixed(1)}" y1="${P.t}" x2="${x0.toFixed(1)}" y2="${H - P.b}" stroke="var(--rule-strong,#c4c9d2)" stroke-width="0.6"/>`;
     });
 
     // 긍정·부정 — 개별 조사 점(옅게) + 대통령별 평활 추세선(다기관 통합, house effect 완화).
-    const grid = gridAxes(W, H, P, tMin, tMax, yMax, 20, xOf, yOf);
+    const grid = gridAxes(W, H, P, tMin, tMax, yMax, 20, xOf, yOf, { recent: recent['tk-approval'] });
     HOVER['tk-approval'] = [];
     function lineFor(key, color) {
       color = legible(color);
@@ -217,14 +187,15 @@
       const house = houseOf[key] || {};
       const klabel = key === 'positive' ? '긍정' : '부정';
       for (const p of PRES) {
-        const pts = records.filter((r) => r.subject === p.name)
+        const pts = records.filter((r) => r.subject === p.name && r[key] != null)
           .map((r) => ({ t: ms(r.period_end), v: r[key] - (house[r.agency] || 0), ag: r.agency, su: r.source_url }));
         if (!pts.length) continue;
         for (const r of pts) {
+          if (r.t < tMin) continue;
           body += `<circle cx="${xOf(r.t).toFixed(1)}" cy="${yOf(r.v).toFixed(1)}" r="1.2" fill="${color}" opacity="0.2"/>`;
           HOVER['tk-approval'].push({ x: xOf(r.t), y: yOf(r.v), color, su: r.su, tip: `${p.name} ${klabel} <b>${r.v.toFixed(1)}%</b><br>${r.ag || ''} · ${fmtD(r.t)}${srcLine(r.su)}` });
         }
-        const segs = kernelSmooth(pts, 30);
+        const segs = kernelSmooth(pts, 30).map(seg => seg.filter(p => p.t >= tMin)).filter(seg => seg.length);
         for (const seg of segs) {
           if (seg.length >= 2) body += `<path d="${pathOf(seg, xOf, yOf)}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.95"/>`;
         }
@@ -232,7 +203,7 @@
         const last = tail && tail[tail.length - 1];
         if (last) {
           body += `<circle cx="${xOf(last.t).toFixed(1)}" cy="${yOf(last.v).toFixed(1)}" r="2.6" fill="${color}"/>`;
-          body += `<text x="${(xOf(last.t) + 4).toFixed(1)}" y="${(yOf(last.v) + 3).toFixed(1)}" font-size="14" fill="${color}" font-weight="700">${Math.round(last.v)}</text>`;
+          body += `<text x="${(xOf(last.t) + 4).toFixed(1)}" y="${(yOf(last.v) + 3).toFixed(1)}" font-size="14" fill="${color}" font-weight="700">${Math.round(last.v)}%</text>`;
         }
       }
       return body;
@@ -260,20 +231,23 @@
       if (NON_PARTY.has(party)) continue;
       pts.sort((a, b) => a.t - b.t);
       // 주요 정당만 — 평활 추세 최고 ≥ 5% (단발 이상치 말고 추세 기준).
-      const sm = kernelSmooth(pts, 30).flat();
+      const segments = kernelSmooth(pts, 30);
+      const sm = segments.flat();
       const peak = Math.max(...sm.map((p) => p.v), 0);
       if (peak < 5) continue;
-      series[party] = { pts, sm };
+      series[party] = { pts, sm, segments };
       for (const pt of pts) { tMin = Math.min(tMin, pt.t); tMax = Math.max(tMax, pt.t); }
       yMax = Math.max(yMax, peak);
     }
-    const parties = Object.keys(series);
+    tMin = startDate(tMin, tMax, hoverKey);
+    const parties = Object.keys(series).filter(party => series[party].pts.some(p => p.t >= tMin));
     if (!parties.length) return `<div class="tk-empty">${emptyText('데이터 없음')}</div>`;
     yMax = Math.min(60, Math.ceil(yMax / 10) * 10 + 5);
-    const W = 960, H = 380, P = { l: 38, r: 100, t: 16, b: 22 };  // r: 풀네임 라벨 여백
+    const W = chartWidth(hoverKey), H = W < 600 ? 300 : 380;
+    const P = { l: 32, r: 98, t: 16, b: 26 };  // r: 풀네임 라벨 여백
     const xOf = (t) => P.l + (t - tMin) / (tMax - tMin || 1) * (W - P.l - P.r);
     const yOf = (v) => P.t + (1 - v / yMax) * (H - P.t - P.b);
-    const grid = gridAxes(W, H, P, tMin, tMax, yMax, 10, xOf, yOf);
+    const grid = gridAxes(W, H, P, tMin, tMax, yMax, 10, xOf, yOf, { recent: recent[hoverKey] });
 
     const mean = (ps) => ps.reduce((s, p) => s + p.v, 0) / ps.length;
     parties.sort((a, b) => mean(series[b].sm) - mean(series[a].sm));
@@ -282,26 +256,32 @@
     const GONE = 200 * 864e5;   // 마지막 조사가 최신보다 200일+ 전이면 '사라진 정당'
     const labelsArr = [];       // {party, x, y, color, gone}
     for (const party of parties) {
-      const { pts, sm } = series[party];
+      const { pts, sm, segments } = series[party];
       const color = legible(partyColor(party, new Date(tMax).toISOString().slice(0, 10)));
       // 개별 조사 = 옅은 점 (house effect 산포)
       for (const p of pts) {
+        if (p.t < tMin) continue;
         dots += `<circle cx="${xOf(p.t).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="1" fill="${color}" opacity="0.16"/>`;
         HOVER[hoverKey].push({ x: xOf(p.t), y: yOf(p.v), color, su: p.su, tip: `${party} <b>${p.v.toFixed(1)}%</b><br>${p.ag || ''} · ${fmtD(p.t)}${srcLine(p.su)}` });
       }
       // 평활 추세선 (공백 끊김 segment별)
-      for (const seg of kernelSmooth(pts, 30)) {
+      for (const all of segments) {
+        const seg = all.filter(p => p.t >= tMin);
         if (seg.length >= 2) lines += `<path d="${pathOf(seg, xOf, yOf)}" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="0.95"/>`;
       }
       const last = sm[sm.length - 1];
-      if (last) labelsArr.push({ party, x: xOf(last.t), y: yOf(last.v), color, gone: (tMax - last.t) > GONE });
+      if (last && last.t >= tMin) labelsArr.push({ party, x: xOf(last.t), y: yOf(last.v), color, gone: (tMax - last.t) > GONE });
     }
     // 라벨(풀네임): 현역 정당은 우측 끝(세로 충돌 회피), 사라진 정당은 선이 끝난 지점에.
     let labels = '';
     const activeL = labelsArr.filter((L) => !L.gone).sort((a, b) => a.y - b.y);
     let ly = -99;
-    for (const L of activeL) {
-      let yy = L.y + 3; if (yy - ly < 16) yy = ly + 16; ly = yy;
+    for (const [i, L] of activeL.entries()) {
+      const yy = Math.min(H - P.b - (activeL.length - i - 1) * 17, Math.max(L.y + 3, ly + 17));
+      ly = yy;
+      if (Math.abs(yy - L.y) > 6) {
+        labels += `<path d="M${L.x},${L.y} L${W - P.r + 3},${yy - 4}" fill="none" stroke="${L.color}" stroke-width="1"/>`;
+      }
       labels += `<text x="${(W - P.r + 5).toFixed(1)}" y="${yy.toFixed(1)}" font-size="14" fill="${L.color}" font-weight="700">${L.party}</text>`;
     }
     const goneL = labelsArr.filter((L) => L.gone).sort((a, b) => a.x - b.x || a.y - b.y);
@@ -382,7 +362,7 @@
     clusters.forEach((c, i) => {
       const ya = new Date(c.tStart).getFullYear(), yb = new Date(c.tEnd).getFullYear();
       const lab = ya === yb ? `${ya}` : `${ya}–${String(yb).slice(2)}`;
-      grid += `<text x="${((c.x0 + c.x1) / 2).toFixed(1)}" y="${(H - P.b + 16).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${lab}</text>`;
+      grid += `<text x="${((c.x0 + c.x1) / 2).toFixed(1)}" y="${(H - P.b + 16).toFixed(1)}" font-size="14" fill="var(--ink-soft,#39465a)" text-anchor="middle">${lab}</text>`;
       if (i > 0) grid += `<text x="${(c.x0 - BREAK / 2).toFixed(1)}" y="${((P.t + H - P.b) / 2).toFixed(1)}" font-size="15" fill="var(--rule-strong,#c4c9d2)" text-anchor="middle" font-weight="700">∥</text>`;
     });
 
@@ -506,9 +486,71 @@
       else if (p.metric_type === '후보지지' && p.office_level === '대통령') candPolls.push(p);
     }
 
+    const trends = {
+      'tk-approval': { rows: recs, draw: renderApproval, name: '국정수행 평가' },
+      'tk-party': { rows: polls, draw: renderPartySupport, name: '정당 지지도' },
+    };
+    function drawTrend(id) {
+      const { rows, draw } = trends[id];
+      const host = document.getElementById(id);
+      host.classList.toggle('tk-recent', recent[id]);
+      host.innerHTML = draw(rows);
+      const dates = rows.map(r => ms(r.period_end)).filter(Number.isFinite);
+      if (dates.length) {
+        const last = Math.max(...dates);
+        const first = startDate(Math.min(...dates), last, id);
+        const n = dates.filter(t => t >= first).length;
+        document.getElementById(id + '-meta').textContent =
+          `${fmtD(first)} ~ ${fmtD(last)} · ${n.toLocaleString()}건`;
+      }
+      attachHover(id);
+      const sc = host.querySelector('.tk-scroll');
+      if (sc && !recent[id]) {
+        sc.tabIndex = 0;
+        sc.scrollLeft = sc.scrollWidth;
+      }
+    }
+    for (const [id, trend] of Object.entries(trends)) {
+      if (!trend.rows.length) continue;
+      const host = document.getElementById(id);
+      const controls = document.createElement('div');
+      controls.className = 'seg tk-period';
+      controls.setAttribute('role', 'group');
+      controls.setAttribute('aria-label', trend.name + ' 기간');
+      for (const [label, value] of [['최근 1년', true], ['전체 기간', false]]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'seg-btn';
+        button.textContent = label;
+        button.setAttribute('aria-controls', id);
+        button.setAttribute('aria-pressed', String(recent[id] === value));
+        button.addEventListener('click', () => {
+          if (recent[id] === value) return;
+          recent[id] = value;
+          for (const b of controls.children) b.setAttribute('aria-pressed', String(b === button));
+          drawTrend(id);
+        });
+        controls.append(button);
+      }
+      const note = document.createElement('p');
+      note.className = 'tk-trend-note';
+      note.textContent = '점은 개별 조사, 선은 조사 시점에 가중치를 둔 추세입니다.';
+      host.closest('section').querySelector('.tk-section-head').after(controls, note);
+    }
+    let resizeTimer;
+    let width = document.getElementById('tk-approval').clientWidth;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const next = document.getElementById('tk-approval').clientWidth;
+        if (next === width) return;
+        width = next;
+        for (const id of Object.keys(trends)) if (recent[id]) drawTrend(id);
+      }, 120);
+    });
+
     function renderAll() {
-      document.getElementById('tk-approval').innerHTML = renderApproval(recs);
-      document.getElementById('tk-party').innerHTML = renderPartySupport(polls);
+      Object.keys(trends).forEach(drawTrend);
       document.getElementById('tk-cand').innerHTML = renderCandidatePref(candPolls);
       // 이 차트들이 무엇인지 선언한다 — 캡처(build_og_maps --pages static)가 읽는다.
       // 지지율 추이는 이 사이트에서만 볼 수 있는 시계열인데, 2026-08까지 JS 안에만
@@ -517,16 +559,12 @@
       declareHost('tk-party', 'tkparty');
       declareHost('tk-cand', 'tkcand');
       if (GLEAD) renderGallupLeaders();
-      const ym = (s) => `${s.slice(0, 4)}년 ${+s.slice(5, 7)}월`;
-      document.getElementById('tk-approval-meta').textContent = recs.length
-        ? `${ym(recs[0].period_end)}부터 조사 ${recs.length.toLocaleString()}건` : '';
-      document.getElementById('tk-party-meta').textContent = `전국 조사 ${polls.length.toLocaleString()}건`;
       document.getElementById('tk-cand-meta').textContent = '다자대결 조사만';
-      ['tk-approval', 'tk-party', 'tk-cand'].forEach(attachHover);
+      attachHover('tk-cand');
       // 모바일 가로 스크롤은 최신(우측 끝)이 보이도록 초기 스크롤.
       // requestAnimationFrame으로 레이아웃 완료 후 실행.
       requestAnimationFrame(() => {
-        for (const id of ['tk-approval', 'tk-party', 'tk-cand']) {
+        for (const id of ['tk-cand', 'tk-glead']) {
           const sc = document.querySelector(`#${id} .tk-scroll`);
           if (sc) sc.scrollLeft = sc.scrollWidth;
         }
@@ -569,7 +607,7 @@
       if (!head || head.querySelector('.fig-tool')) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'fig-tool';
-      b.textContent = 'CSV';
+      b.textContent = '전체 CSV';
       b.title = '개별 조사 값 CSV (출처 링크 포함)';
       b.addEventListener('click', () => {
         const rows = rowsOf();

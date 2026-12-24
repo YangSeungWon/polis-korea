@@ -76,7 +76,7 @@ function setPhase() {
   // 직위·회차 페이지는 정적 h1(PE_STATIC)이 선거 이름을 이미 말한다 — 여기선 지도 제목만.
   const hasPageTitle = !!document.querySelector('h1.pe-static-title');
   const title = hasPageTitle
-    ? (post ? '지역별 여론조사 1위와 실제 1위' : '지역별 여론조사 1위')
+    ? (post ? '지역별 조사와 개표 결과' : '지역별 여론조사 1위')
     : (post ? `${ELECTION_NAME} 여론조사와 실제 결과` : `${ELECTION_NAME} 여론조사`);
   if (h1) h1.innerHTML = title
     + ` <span class="info-i" tabindex="0" role="button" aria-label="설명">i<span class="info-pop">${cellLegend}</span></span>`;
@@ -97,6 +97,7 @@ function setPhase() {
     apb.hidden = !polling;
     if (polling) {
       const days = Math.ceil((ELECTION - now) / 86400000);
+      apb.href = location.pathname + location.search + '#election-intro';
       apb.innerHTML = `<span class="apb-dot"></span>`
         + `<b>${ELECTION_NAME} 여론조사 진행 중</b>`
         + `<span class="apb-dday">D-${days}</span>`

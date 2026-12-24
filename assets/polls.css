@@ -17,10 +17,10 @@
   display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
 }
 .actual-result-card .arc-badge {
-  font-size: 11px; font-weight: 800; color: var(--bg, #fff);
+  font-size: 14px; font-weight: 800; color: var(--bg, #fff);
   background: var(--ink, #0a0e1a); padding: 2px 8px; border-radius: 3px; letter-spacing: -0.01em;
 }
-.actual-result-card .arc-sub { font-size: 11px; color: var(--ink-soft, #5a6378); }
+.actual-result-card .arc-sub { font-size: 14px; color: var(--ink-soft, #5a6378); }
 .poll-card .pc-hdr {
   display: flex;
   justify-content: space-between;
@@ -28,19 +28,19 @@
   margin-bottom: 4px;
 }
 .poll-card .pc-period {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   
 }
 .poll-card .pc-office {
-  font-size: 10px;
+  font-size: 14px;
   color: var(--ink-mute);
   
 }
 .poll-card .pc-agency {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 8px;
@@ -52,10 +52,10 @@
 }
 .poll-card .pc-bar-row {
   display: grid;
-  grid-template-columns: 64px 1fr 40px;
+  grid-template-columns: minmax(74px, 32%) 1fr 54px;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
+  font-size: 15px;
 }
 .poll-card .pc-bar {
   display: block;
@@ -70,14 +70,14 @@
   margin-top: 8px;
   padding-top: 6px;
   border-top: 1px dashed var(--rule);
-  font-size: 10px;
+  font-size: 14px;
   color: var(--ink-soft);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px 12px;
   font-variant-numeric: tabular-nums;
 }
-.poll-card .pc-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poll-card .pc-meta span { overflow-wrap: anywhere; }
 /* 항목명에 용어 정의 툴팁(title) — 점선 밑줄로 hover 가능 표시 */
 .poll-card .pc-term { border-bottom: 1px dotted currentColor; cursor: help; }
 
@@ -85,7 +85,7 @@
 
 .poll-card .pc-legal {
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 14px;
   color: var(--ink-mute);
   line-height: 1.5;
 }
@@ -103,13 +103,13 @@
   margin: 8px 0 14px;
   border-left: 3px solid var(--ink);
   background: var(--bg2);
-  font-size: 12px;
+  font-size: 15px;
   flex-wrap: wrap;
 }
 .peb-tag {
   font-weight: 700;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.02em;
 }
 .peb-text { color: var(--ink-soft); flex: 1; min-width: 200px; }
@@ -123,7 +123,7 @@
 
 /* 여론 vs 실제 토글 + 적중률 배지 */
 .result-accuracy {
-  font-size: 13px; color: var(--ink); padding: 6px 10px;
+  font-size: 15px; color: var(--ink); padding: 6px 10px;
   background: var(--bg2); border: 1px solid var(--rule);
   border-radius: 3px; align-self: center;
 }
@@ -133,7 +133,7 @@
 
 
 /* detail-pane 기관별 lean mini-표 */
-.lean-mini { margin: 4px 0 14px; font-size: 12px; }
+.lean-mini { margin: 4px 0 14px; font-size: 14px; }
 .lean-mini-head { font-weight: 700; color: var(--ink); padding-bottom: 4px; }
 .lean-mini-sub { color: var(--ink-soft); font-weight: 500; font-size: 11.5px; }
 .lean-mini-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -143,7 +143,7 @@
 .lean-mini-tbl td.pos { color: #1f7a4d; font-weight: 600; }
 .lean-mini-tbl td.neg { color: #c0392b; font-weight: 600; }
 .lean-mini-tbl td.z { color: var(--ink-soft); }
-.lean-mini-tbl td.n { color: var(--ink-soft); font-size: 11px; }
+.lean-mini-tbl td.n { color: var(--ink-soft); font-size: 14px; }
 
 /* === 최근 여론조사 피드 (여론조사 허브 상시 섹션) === */
 .recent-polls { margin: 8px 0 24px; }
@@ -153,9 +153,9 @@
 .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
 .rp-grid-mini { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 700px) { .rp-grid-mini { grid-template-columns: 1fr; } }
-.rp-more-link { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+.rp-more-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
 .rp-more-link:hover { color: var(--ink); text-decoration: underline; }
-.rp-empty { color: var(--ink-mute); font-size: 13px; padding: 16px 0; }
+.rp-empty { color: var(--ink-mute); font-size: 14px; padding: 16px 0; }
 /* 선거별 상세 섹션 — 상시 피드와 구분선 */
 .election-intro { margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--rule); }
 .election-intro h2 { font-size: 20px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
@@ -183,12 +183,12 @@
   100% { box-shadow: 0 0 0 0 rgba(224,50,43,0); }
 }
 .active-poll-banner .apb-dday { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent, #c8553d); }
-.active-poll-banner .apb-go { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.active-poll-banner .apb-go { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
 
-/* 선거별 디렉터리 3레인 타임라인 스타일은 components.css(.poll-tl-*/.ptc-*) — 폴 허브·대시보드 공용. */
+/* 선거별 디렉터리 3레인 타임라인 스타일은 components.css — 폴 허브·대시보드 공용. */
 .poll-index-sec { margin: 28px 0; }
-.pic-go { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
-.pic-tag { font-size: 11px; font-weight: 700; color: var(--accent, #c8553d); }
+.pic-go { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.pic-tag { font-size: 14px; font-weight: 700; color: var(--accent, #c8553d); }
 
 /* 대선 비례 viz — 공유 Archive.sidoCluster 재사용 (archive.css 미로드라 폴 페이지용 복제) */
 .pres-host { width: 100%; }
@@ -209,15 +209,15 @@
 .poll-climate-title { font-size: 16px; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.01em; }
 .poll-climate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px; }
 @media (max-width: 720px) { .poll-climate-grid { grid-template-columns: 1fr; } }
-.poll-climate-lbl { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+.poll-climate-lbl { font-size: 14px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
 .pc-pos { color: #2e7d6f; }
 .pc-neg { color: #c8553d; }
-.pc-actual { color: var(--ink-mute); font-weight: 500; font-size: 11px; }
+.pc-actual { color: var(--ink-mute); font-weight: 500; font-size: 14px; }
 
 /* 대선 헤드라인 — 후보 지지율 추이 */
 .pres-trend { margin: 8px 0 24px; }
 .pres-trend-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; }
-.pres-trend-title .pres-trend-sub { font-size: 11px; font-weight: 500; color: var(--ink-soft); margin-left: 8px; }
+.pres-trend-title .pres-trend-sub { font-size: 14px; font-weight: 500; color: var(--ink-soft); margin-left: 8px; }
 .pres-trend-chart { width: 100%; max-width: 760px; }
 /* 지역·비례 분포 — 본선 추이·시군구 1위와 동급 소제목(h3). 위 구분선으로 추이 섹션과 분리. */
 .pres-secondary-label { font-size: 15px; font-weight: 800; color: var(--ink); margin: 18px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); }
@@ -226,13 +226,13 @@
 /* 총선 — 254 지역구 hex */
 .gen-district { margin: 8px 0 24px; }
 .gen-dist-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 8px; }
-.gen-dist-note { font-size: 11px; color: var(--ink-soft); }
+.gen-dist-note { font-size: 14px; color: var(--ink-soft); }
 .gen-dist-svg { width: 100%; height: auto; max-width: 760px; display: block; }
-.gen-dist-readout { margin-top: 8px; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+.gen-dist-readout { margin-top: 8px; font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
 .gen-dist-readout .gdr-head { width: 100%; font-weight: 800; }
-.gen-dist-readout .gdr-lab { font-size: 11px; color: var(--ink-soft); }
-.gen-dist-readout .gdr-ok { font-size: 11px; color: #2e7d32; font-weight: 700; }
-.gen-dist-readout .gdr-miss { font-size: 11px; color: #d32f2f; font-weight: 700; }
+.gen-dist-readout .gdr-lab { font-size: 14px; color: var(--ink-soft); }
+.gen-dist-readout .gdr-ok { font-size: 14px; color: #2e7d32; font-weight: 700; }
+.gen-dist-readout .gdr-miss { font-size: 14px; color: #d32f2f; font-weight: 700; }
 .gen-dist-hint { color: var(--ink-soft); }
 /* 다크 — 어두운 초록/빨강 텍스트가 near-black 배경서 안 보임 → 밝은 변형(person·tracker와 동일 톤). */
 @media (prefers-color-scheme: dark) {
@@ -251,7 +251,7 @@
 :root[data-theme="dark"] .gen-dist-readout .gdr-miss { color: #f0685a; }
 
 /* 여론조사 적중 표시 — 실제 모드 헤드라인/범례 (점선=빗나간 곳 오버레이와 짝) */
-.ra-legend { color: var(--ink-mute, #8a93a3); font-weight: 600; font-size: 0.82em; margin-left: 2px; }
+.ra-legend { color: var(--ink-mute, #8a93a3); font-weight: 600; font-size: 14px; margin-left: 2px; }
 .pres-acc-note { font-size: 0.86rem; color: var(--ink-mute, #8a93a3); font-weight: 600; text-align: center; margin: 0 0 4px; }
 .pres-acc-note b { color: var(--ink, #0a0e1a); }
 
@@ -279,21 +279,21 @@
 .pd-section { margin: 18px 0 24px; }
 .pd-cells { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; }
 .pd-sexrow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.pd-sexlab { font-size: 12px; font-weight: 800; color: var(--ink-soft); width: 36px; }
-.pd-cell { font-size: 12px; padding: 3px 9px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-soft); border-radius: 3px; cursor: pointer; }
+.pd-sexlab { font-size: 14px; font-weight: 800; color: var(--ink-soft); width: 36px; }
+.pd-cell { min-height: 40px; font-size: 14px; padding: 3px 9px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-soft); border-radius: 3px; cursor: pointer; }
 .pd-cell.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
 .pd-chart { max-width: 600px; }
 .pd-trend { width: 100%; height: auto; display: block; }
 .pd-dim { margin: 6px 0 6px; }
-.pd-gap-note { font-size: 12px; color: var(--ink-soft); margin: 6px 0 8px; line-height: 1.5; }
+.pd-gap-note { font-size: 14px; color: var(--ink-soft); margin: 6px 0 8px; line-height: 1.5; }
 
 /* 회차별 정적 요약 — JS 없이도 이 문서가 무엇을 담는지 읽힌다. 9개가 같은 껍데기였다. */
 .pe-static { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 .pe-static-title { font-size: 18px; margin: 0 0 6px; }
 .pe-static-lede { margin: 0 0 6px; color: var(--ink-soft); font-size: 14px; max-width: 66ch; }
-.pe-static-more > summary { font-size: 13px; color: var(--ink-soft); cursor: pointer; }
+.pe-static-more > summary { font-size: 14px; color: var(--ink-soft); cursor: pointer; }
 .pe-agency-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex;
-  flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-soft); }
+  flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--ink-soft); }
 .pe-static-links { margin: 8px 0 0; font-size: 14px; }
 
 /* 적중률 요약·표·인용 — 화면과 같은 숫자를 글로 낸다(build_static.poll_accuracy_block).
@@ -303,11 +303,11 @@
 /* 인용 의무(의뢰자·기관·기간·표본수·응답률·오차) — 접어 두되 문서에는 있다.
    접힘은 표시 의무를 면제하지 않지만, 표 옆에 늘 펼쳐 두면 본문이 인용에 묻힌다. */
 .pe-cites { margin: 6px 0 14px; }
-.pe-cites > summary { font-size: 13px; color: var(--ink-soft); cursor: pointer; }
-.pe-cite-list { margin: 8px 0 0; padding-left: 22px; font-size: 12px;
+.pe-cites > summary { font-size: 14px; color: var(--ink-soft); cursor: pointer; }
+.pe-cite-list { margin: 8px 0 0; padding-left: 22px; font-size: 14px;
   line-height: 1.75; color: var(--ink-soft); }
 .pe-cite-list li { margin-bottom: 2px; }
-.pe-cite-note { margin: 8px 0 0; font-size: 11px; color: var(--ink-mute); }
+.pe-cite-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-mute); }
 /* 접힘 바로 뒤에 오는 설명 문단이 붙어 보인다 — 인용/표 접힘과 다음 이야기를 뗀다. */
 .pe-static-more + .pe-static-lede, .pe-cites + .pe-static-lede { margin-top: 16px; }
 #poll-acc-hub { margin-top: 20px; }
@@ -319,7 +319,7 @@
   clip-path: inset(50%); white-space: nowrap;
 }
 #poll-acc-hub .pp-static td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.poll-acc-meta { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 400; }
+.poll-acc-meta { display: block; font-size: 14px; color: var(--ink-soft); font-weight: 400; }
 .pe-static .ar-section-title { font-size: 18px; font-weight: 600; }
 #poll-acc-hub .ar-section-title { font-size: 16px; margin-bottom: 8px; }
 
@@ -330,3 +330,39 @@
 #poll-acc-hub .pp-static td:last-child { font-weight: 700; }
 .pe-static-lede { font-size: 16px; word-break: keep-all; }
 .pe-static-more > summary { font-size: 15px; padding-block: 6px; }
+
+/* 선거별 요약과 비교표 */
+.pe-round { padding-bottom: 0; border: 0; margin-bottom: 8px; }
+.pe-round h1 { font-size: clamp(21px, 5vw, 27px); line-height: 1.35; word-break: keep-all; }
+.pe-round .pe-static-lede { font-size: 15px; line-height: 1.55; }
+.pe-acc { max-width: 660px; margin-top: 18px; }
+.pe-acc h2 { font-size: 17px; margin: 0; padding-bottom: 9px; border-bottom: 2px solid var(--ink); }
+.pe-rate { display: grid; grid-template-columns: 1fr auto 3.3em; gap: 10px; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 16px; font-variant-numeric: tabular-nums; }
+.pe-rate small { font-size: 14px; color: var(--ink-soft); margin-left: 8px; }
+.pe-rate strong { font-size: 22px; text-align: right; }
+.pe-jump, .rp-more-link { display: inline-block; padding: 10px 0; color: var(--ink); font-size: 15px; font-weight: 600; }
+.pe-round ~ .election-intro { padding-top: 0; border: 0; }
+#poll-sources { scroll-margin-top: 80px; margin-block: 24px; }
+.pe-static-more > summary, .pe-cites > summary { padding: 11px 0; font-size: 16px; color: var(--ink); cursor: pointer; }
+.pe-static-more + .pe-static-more { border-top: 1px solid var(--rule); }
+.pe-static-more .pp-static, .pe-agency-list, .pe-cite-list { font-size: 15px; }
+.pe-static-more .pp-static :is(th, caption), .poll-climate-lbl, .pe-cite-note { font-size: 14px; color: var(--ink-soft); }
+.pe-static-more .pp-static td { padding-block: 9px; }
+.pe-kinds { margin-block: 6px 8px; }
+.pe-filtered .ar-section { margin-top: 6px; }
+.pe-filtered .ar-section-title { display: none; }
+.pe-filtered .pp-static td:first-child a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pe-kinds .seg-btn, .rp-filter .seg-btn, .controls .seg-btn { font-size: 16px; min-height: 44px; }
+@media (max-width: 540px) {
+  .pe-rate small { display: block; margin: 0; }
+  .pe-rate { gap: 5px; }
+  .controls .seg-btn, .rp-filter .seg-btn { font-size: 15px; padding-inline: 8px; }
+}
+.time-anchor .label, .pc-actual, .rp-empty { font-size: 14px; color: var(--ink-soft); }
+.poll-card .pc-bar-row .pct { text-align: right; font-weight: 600; }
+.poll-card .pc-hdr { gap: 4px 10px; flex-wrap: wrap; }
+.poll-card .pc-meta { grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); }
+.pe-round ~ .election-intro h2 { font-size: 18px; word-break: keep-all; }
+.pe-round ~ .controls { margin-bottom: 10px; }
+.result-accuracy .ra-legend { color: var(--ink-soft); font-weight: 400; word-break: keep-all; }

@@ -152,32 +152,33 @@ def _rng(st: dict) -> str:
     return f'{st["lo"]:g}~{st["hi"]:g}'
 
 
+def summary_table(title: str, values: list, count: int, start: str, end: str) -> str:
+    body = ''.join(
+        f'<tr><th scope="row">{esc(name)}</th><td>{stat["mid"]:.1f}%</td>'
+        f'<td>{_rng(stat)}%</td></tr>' for name, stat in values if stat)
+    return (
+        f'<div class="tk-sum-item"><table><caption>{title}</caption>'
+        f'<thead><tr><th scope="col">항목</th><th scope="col">중앙값</th>'
+        f'<th scope="col">응답 범위</th></tr></thead><tbody>{body}</tbody></table>'
+        f'<div class="tk-sum-date">{count}개 기관 · {esc(start)} ~ {esc(end)}</div></div>')
+
+
 def block() -> str:
     ap, pt = approval(), party()
     rows = []
     details = []
     if ap:
         who = f"{esc(ap['subject'])} " if ap["subject"] else ""
-        pos, neg = ap["positive"], ap["negative"]
-        rows.append(
-            f'<div class="tk-sum-item"><h2 class="tk-sum-label">{who}국정수행 평가</h2>'
-            f'<div class="tk-sum-value">긍정 {pos["mid"]}%'
-            + (f' <span>부정 {neg["mid"]}%</span>' if neg else '') + '</div>'
-            f'<div class="tk-sum-sub">긍정 응답 범위 {_rng(pos)}%</div>'
-            f'<div class="tk-sum-date">{len(ap["agencies"])}개 기관의 최근 조사 중앙값'
-            f'<br>{esc(ap["from"])} ~ {esc(ap["as_of"])}</div></div>')
+        rows.append(summary_table(f'{who}국정수행 평가',
+                                  [('긍정', ap['positive']), ('부정', ap['negative'])],
+                                  len(ap['agencies']), ap['from'], ap['as_of']))
         details.append(f'<p>국정수행 평가 조사기관은 {esc(", ".join(ap["agencies"]))}입니다.</p>')
     if pt and pt["parties"]:
-        (n0, s0), rest = pt["parties"][0], pt["parties"][1:]
-        others = " · ".join(f'<span>{esc(n)} {st["mid"]}%</span>' for n, st in rest)
-        rows.append(
-            f'<div class="tk-sum-item"><h2 class="tk-sum-label">정당 지지도</h2>'
-            f'<div class="tk-sum-value">{esc(n0)} {s0["mid"]}%</div>'
-            f'<div class="tk-sum-sub">{others}</div>'
-            f'<div class="tk-sum-date">{pt["n"]}개 기관의 최근 조사 중앙값'
-            f'<br>{esc(pt["from"])} ~ {esc(pt["as_of"])}</div></div>')
-        ranges = " · ".join(f'{esc(n)} {_rng(st)}%' for n, st in pt["parties"])
-        details.append(f'<p>정당별 응답 범위<br>{ranges}</p>')
+        rows.append(summary_table('정당 지지도', pt['parties'], pt['n'], pt['from'], pt['as_of']))
+        counts = " · ".join(f'{esc(n)} {st["n"]}곳' for n, st in pt["parties"])
+        details.append(f'<p>정당별로 해당 정당을 물은 조사만 집계합니다. '
+                       f'{MIN_AGENCIES}개 이상 기관이 조사한 정당 중 중앙값 상위 4개를 표시합니다.</p>'
+                       f'<p>정당별 조사기관 수<br>{counts}</p>')
     if not rows:
         return START + " — 표시할 최근 조사가 없다 -->\n" + END
     out = [START + " — scripts/build/build_tracker_static.py 자동 갱신. 손수정 X. -->",
@@ -186,8 +187,9 @@ def block() -> str:
     out += ["    " + r for r in rows]
     out += ['    </div>',
             '    <details class="tk-sum-meta"><summary>조사기관과 집계 방법</summary>',
-            '    <p>기관마다 가장 최근 조사 한 건을 골라 항목별 비율의 중앙값을 표시합니다. '
-            '자동응답, 전화면접 등 조사 방식에 따라 결과가 달라질 수 있습니다. 별도 보정이나 가중치는 적용하지 않았습니다.</p>',
+            f'    <p>각 지표의 마지막 조사 종료일에서 {WINDOW_DAYS}일 이내에 끝난 조사 중 기관별로 가장 최근 한 건씩 골랐습니다. '
+            '날짜는 조사 종료일 기준입니다. 응답 범위는 기관별 최솟값과 최댓값입니다. '
+            '자동응답, 전화면접 등 조사 방식에 따라 기관마다 결과가 달라질 수 있습니다. 별도 보정이나 가중치는 적용하지 않았습니다.</p>',
             *details, '    </details>',
             '  </section>',
             "  " + END]
