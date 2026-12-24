@@ -55,9 +55,9 @@ def menu_for_path(rel_path: str) -> str | None:
     if p == "/polls.html" or p.startswith("/polls/") or any(
             p.startswith(x) for x in ("/governor/", "/mayor/", "/superintendent/")):
         return "elections"
-    # /party/는 정당 지지율, /party/{정당명}/는 개별 정당 기록이다.
+    # /party/는 지방선거 정당지지 조사, /party/{정당명}/는 개별 정당 기록이다.
     if p == "/party/index.html":
-        return "now"
+        return "elections"
     if p == "/parties.html" or p.startswith("/party/"):
         return "parties"
     if p.startswith("/person/") or p == "/person.html":
