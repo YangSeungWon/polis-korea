@@ -65,7 +65,8 @@
     const ys = names.flatMap((n) => [node[n].f, node[n].d]);
     const minY = Math.floor(Math.min(...ys) / 5) * 5;
     const maxY = NOW;
-    const plotH = (maxY - minY) * PXY;
+    const labelFS = 14;
+    let plotBottom = PAD_T + (maxY - minY) * PXY;
     const yScale = (yr) => PAD_T + (maxY - yr) * PXY;   // 현재→위, 과거→아래
 
     // 계열 컬럼 + 서브레인(시간 겹침 회피) 패킹
@@ -75,39 +76,38 @@
     let totalLanes = 0;
     const colInfo = [];
     for (const s of cols) {
-      // lane 좌우 = registry order(낮을수록 왼쪽). 없으면 창당연도순.
+      // 같은 순서의 정당을 최신순으로 놓고, 막대보다 긴 이름까지 자리를 남긴다.
       // order 오름차순 처리 + 같은 order lane만 시간겹침 없을 때 재사용 → 서로 안 섞여
       // 좌우 단조 보장(낮은 order가 항상 왼쪽). 새 order는 뒤에 append되어 자연히 좌→우 정렬.
       const ord = (x) => (node[x].info.order != null ? node[x].info.order : 1e3);
-      const sorted = colMembers[s].slice().sort((a, b) => (ord(a) - ord(b)) || (node[a].f - node[b].f));
+      const sorted = colMembers[s].slice().sort((a, b) => (ord(a) - ord(b)) || (node[b].d - node[a].d));
       const laneEnd = [], laneOrd = [];
       for (const nm of sorted) {
         const n = node[nm], o = ord(nm);
         let lane = -1;
         for (let i = 0; i < laneEnd.length; i++) {
-          if (laneOrd[i] === o && laneEnd[i] <= n.f + 0.01) { lane = i; break; }
+          if (laneOrd[i] === o && laneEnd[i] <= yScale(n.d) + 0.01) { lane = i; break; }
         }
         if (lane < 0) { lane = laneEnd.length; laneEnd.push(0); laneOrd.push(o); }
-        laneEnd[lane] = n.d; n.lane = lane;
+        const end = Math.max(yScale(n.f), yScale(n.d) + [...nm].length * labelFS + 6);
+        plotBottom = Math.max(plotBottom, end);
+        laneEnd[lane] = end;
+        n.lane = lane;
       }
       const nLanes = laneEnd.length || 1;
       colInfo.push({ stream: s, nLanes, startLane: totalLanes });
       totalLanes += nLanes;
     }
-    // 컨테이너 폭에 맞춰 lane 폭 산출 — 항상 진보↔보수 한 화면에. 라벨은 폭 여유 시만.
-    const W = Math.max(host.clientWidth || 900, 320);
-    const laneW = Math.max((W - PAD_L - PAD_R - (cols.length - 1) * COL_GAP) / totalLanes, 6);
-    const BAR_W = Math.max(3, Math.min(10, laneW * 0.55));
-    // 세로(회전) 라벨 — 정당명을 막대 따라 위→아래 업라이트 스택. 가로폭 부족·세로 여유를 활용해
-    // PC 라벨 겹침·모바일 미표시를 동시 해소. 폰트는 lane 안에 글자열이 들어가도록 적응.
-    const labelFS = Math.max(7, Math.min(11, laneW - BAR_W - 2));
-    const showLabels = labelFS >= 7;
+    // 좁은 화면에서도 각 정당 이름이 옆 막대에 겹치지 않게 한다.
+    const fixed = PAD_L + PAD_R + (cols.length - 1) * COL_GAP;
+    const W = Math.max(host.clientWidth, fixed + totalLanes * 29);
+    const laneW = (W - fixed) / totalLanes;
+    const BAR_W = 10;
     colInfo.forEach((c, i) => {
       c.x = PAD_L + c.startLane * laneW + i * COL_GAP;
       for (const nm of colMembers[c.stream]) node[nm].x = c.x + node[nm].lane * laneW;
     });
-    const etc = colMembers["기타"] || [];   // 그래프 밖(분류불가) — 아래 텍스트로.
-    const H = PAD_T + plotH + PAD_B;
+    const H = Math.ceil(plotBottom) + PAD_B;
 
     const out = [`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="lin-svg" data-map-host="lineage" xmlns="http://www.w3.org/2000/svg">`];
 
@@ -148,41 +148,41 @@
       if (n.stream === "기타") continue;
       const yT = yScale(n.d), h = Math.max(yScale(n.f) - yT, 4);
       const col = color(name);
-      out.push(`<a href="/party/${encodeURIComponent(name)}/" class="lin-node">`);
+      out.push(`<a href="/party/${encodeURIComponent(name)}/" class="lin-node" aria-label="${esc(name)}">`);
       out.push(`<rect x="${n.x.toFixed(1)}" y="${yT.toFixed(1)}" width="${BAR_W.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" class="lin-bar"><title>${esc(name)}${n.info.abbr ? ' (' + esc(n.info.abbr) + ')' : ''} · ${esc(n.info.founded || '')}~${esc(n.info.dissolved || '현재')}</title></rect>`);
-      // 세로 라벨 — 막대 높이(h)로 들어가는 글자수(cap)만큼만. 넘치면 들어가는 만큼만(막대 밖 overflow 방지).
-      // 이름과 동음이의 연도괄호 분리 — '민중당(2017)' → 이름 세로스택 + '(2017)' 통회전.
-      const mp = name.match(/^(.+?)\s*(\([^)]*\))\s*$/);
-      const base = mp ? mp[1] : name, paren = mp ? mp[2] : '';
-      const baseCh = [...base];
-      const cap = Math.floor((h + labelFS * 0.5) / labelFS);   // 막대에 들어갈 글자수(약간만 여유)
-      if (showLabels && cap >= 1) {
-        const lxN = n.x + BAR_W + 1, lx = lxN.toFixed(1);
-        const showCh = baseCh.slice(0, cap);   // 넘치면 들어가는 만큼만(생략부호 없이 — 짧으면 한두 글자)
-        const tsp = showCh.map((ch, i) => `<tspan x="${lx}" dy="${i ? '1em' : '0'}">${esc(ch)}</tspan>`).join('');
-        out.push(`<text x="${lx}" y="${(yT + labelFS).toFixed(1)}" class="lin-bar-label" style="font-size:${labelFS.toFixed(1)}px">${tsp}</text>`);
-        // 연도괄호: 이름이 다 들어가고 + 막대에 연도 들어갈 여유까지 있을 때만(짧으면 생략 — 호버 툴팁으로 확인).
-        const yearLines = Math.ceil(paren.length * 0.45);   // 회전 연도의 세로 줄수 근사
-        if (paren && cap >= baseCh.length + yearLines) {
-          const py = yT + (baseCh.length + 0.4) * labelFS;   // 이름 바로 아래(간격 최소화)
-          const pfs = labelFS * 0.82;
-          out.push(`<text x="${lx}" y="${py.toFixed(1)}" transform="rotate(90 ${lx} ${py.toFixed(1)})" class="lin-bar-label" style="font-size:${pfs.toFixed(1)}px">${esc(paren)}</text>`);
-        }
-      }
+      const lx = (n.x + BAR_W + 1).toFixed(1);
+      const tsp = [...name].map((ch, i) => `<tspan x="${lx}" dy="${i ? '1em' : '0'}">${esc(ch)}</tspan>`).join('');
+      out.push(`<text x="${lx}" y="${(yT + labelFS).toFixed(1)}" class="lin-bar-label" style="font-size:${labelFS}px">${tsp}</text>`);
       out.push(`</a>`);
     }
 
     out.push('</svg>');
-    // 분류 외(기타) — 그래프 밖 텍스트로
-    let etcHtml = '';
-    if (etc.length) {
-      const links = etc.sort((a, b) => node[a].f - node[b].f)
-        .map((nm) => `<a href="/party/${encodeURIComponent(nm)}/">${esc(nm)}</a>`).join(' · ');
-      etcHtml = `<p class="lin-etc-note"><span>분류 외</span> ${links}</p>`;
-    }
-    host.innerHTML = out.length > 1 ? out.join('') + etcHtml : '<p class="lin-loading">표시할 계보가 없습니다.</p>';
+    // 기타 계열은 아래 정당 목록에 이미 있다.
+    host.innerHTML = out.join('');
   }
 
+  const chart = document.querySelector('.lin-chart');
+  if (chart) chart.open = matchMedia('(min-width: 960px)').matches;
+  const find = document.getElementById('lin-find');
+  if (find) {
+    const input = find.querySelector('input');
+    const result = find.querySelector('ul');
+    const status = find.querySelector('[role="status"]');
+    const directory = document.querySelector('.ph-sec[aria-label="정당 목록"]');
+    const items = [...directory.querySelectorAll('.pi-group li')];
+    const norm = s => s.replace(/\s+/g, '').toLowerCase();
+    const search = () => {
+      const q = norm(input.value);
+      const matches = q ? items.filter(li => norm(li.querySelector('a').textContent).includes(q)) : [];
+      result.replaceChildren(...matches.map(li => li.cloneNode(true)));
+      status.textContent = q ? (matches.length ? `검색 결과 ${matches.length}개` : '일치하는 정당이 없습니다.') : '';
+      if (chart) chart.hidden = !!q;
+      directory.hidden = !!q;
+    };
+    find.hidden = false;
+    input.addEventListener('input', search);
+    search();
+  }
   document.addEventListener('DOMContentLoaded', main);
   let rt = null;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(main, 200); });

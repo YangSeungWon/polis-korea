@@ -11,29 +11,29 @@
   color: var(--ink); display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap;
 }
 .pty-abbr {
-  font-size: 0.95rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px;
-  color: var(--pty-text, #fff); background: var(--pty-c, var(--ink-mute));
+  font-size: 1rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px;
+  color: var(--pty-text, #fff); background: var(--pty-c, var(--ink-soft));
 }
-.pty-life { font-size: 0.95rem; color: var(--ink-soft); margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
-.pty-note { font-size: 0.98rem; color: var(--ink); line-height: 1.55; margin: 0.6rem 0 0; }
+.pty-life { font-size: 1rem; color: var(--ink-soft); margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
+.pty-note { font-size: 1rem; color: var(--ink); line-height: 1.55; margin: 0.6rem 0 0; }
 
 .pty-sec { margin: 1.75rem 0; }
 .pty-sec > h2 {
   font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: 0 0 0.75rem;
   padding-bottom: 0.35rem; border-bottom: 1px solid var(--rule); display: flex; gap: 0.5rem; align-items: baseline;
 }
-.pty-cnt { font-size: 0.8rem; font-weight: 600; color: var(--ink-mute); }
+.pty-cnt { font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); }
 
 /* 계보 */
 .pty-lineage { display: flex; flex-direction: column; gap: 0.6rem; }
-.pty-lin-row { font-size: 0.98rem; color: var(--ink); }
+.pty-lin-row { font-size: 1rem; color: var(--ink); }
 .pty-lin-k {
-  display: inline-block; min-width: 2.6rem; font-size: 0.8rem; font-weight: 700;
-  color: var(--ink-mute); margin-right: 0.5rem;
+  display: inline-block; min-width: 2.6rem; font-size: 0.875rem; font-weight: 700;
+  color: var(--ink-soft); margin-right: 0.5rem;
 }
 .pty-rel {
   display: inline-block; padding: 0.12rem 0.55rem; margin: 0.15rem 0.1rem; border-radius: 999px;
-  border: 1.5px solid var(--rule-strong); font-size: 0.9rem; font-weight: 600;
+  border: 1.5px solid var(--rule-strong); font-size: 1rem; font-weight: 600;
   text-decoration: none; color: var(--ink);
 }
 a.pty-rel:hover { filter: brightness(1.1); text-decoration: none; }
@@ -47,49 +47,49 @@ a.pty-rel:hover { filter: brightness(1.1); text-decoration: none; }
 }
 .pty-elections a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .pty-el-lab { font-weight: 600; min-width: 6.5rem; }
-.pty-el-k { font-size: 0.78rem; color: var(--ink-mute); min-width: 2.2rem; }
-.pty-el-m { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.pty-el-k { font-size: 0.875rem; color: var(--ink-soft); min-width: 2.2rem; }
+.pty-el-m { text-align: right; margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
 /* 소속 인물 */
 .pty-members { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .pty-members a {
   display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.3rem 0.65rem;
-  border: 1px solid var(--rule); border-radius: 999px; text-decoration: none;
-  color: var(--ink); font-size: 0.9rem;
+  border: 1px solid var(--rule); border-radius: 5px; flex-wrap: wrap; text-decoration: none;
+  color: var(--ink); font-size: 1rem;
 }
 .pty-members a:hover { border-color: var(--rule-strong); }
-.pty-mem-wl { font-size: 0.75rem; color: var(--ink-mute); font-variant-numeric: tabular-nums; }
-.pty-more { font-size: 0.85rem; color: var(--ink-mute); margin: 0.6rem 0 0; }
+.pty-mem-wl { font-size: 0.875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pty-more { font-size: 0.875rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
 
 /* ── 지역 기반 ────────────────────────────────────────────────────────────
    "이 당은 어디서 이겼나" — 계보·인물만으로는 안 보이던 축.
    숫자는 시군구 단위 1위 횟수이고, 지역 페이지의 집계와 같은 출처다. */
-.pty-rg-sum { margin: 0 0 0.15rem; font-size: 0.95rem; }
-.pty-rg-sido { margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--ink-mute); }
+.pty-rg-sum { margin: 0 0 0.15rem; font-size: 1rem; }
+.pty-rg-sido { margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--ink-soft); }
 .pty-rg-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .pty-rg {
   display: inline-flex; align-items: baseline; gap: 4px;
   padding: 5px 10px; border-radius: 999px;
   border: 1px solid var(--rule); background: var(--bg2);
-  color: var(--ink); font-size: 13px; text-decoration: none;
+  color: var(--ink); font-size: 1rem; text-decoration: none;
   transition: border-color .12s, background .12s;
 }
 a.pty-rg:hover { border-color: var(--rule-strong); background: var(--bg3); }
 a.pty-rg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.pty-rg-sd { font-size: 11px; color: var(--ink-mute); }
+.pty-rg-sd { font-size: 0.875rem; color: var(--ink-soft); }
 .pty-rg-n {
-  font-size: 11px; color: var(--ink-mute);
+  font-size: 0.875rem; color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 
 /* 출마 기록 — 당선되지 않았다는 것과 참여하지 않았다는 것은 다르다. 원외 정당도
    자기 페이지에 자기 사실이 있어야 한다. */
-.pty-run-sum { margin: 0 0 8px; font-size: 14px; }
+.pty-run-sum { margin: 0 0 8px; font-size: 1rem; }
 .pty-runs { list-style: none; margin: 0; padding: 0; }
 .pty-runs > li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
-  padding: 5px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+  padding: 12px 0; border-top: 1px solid var(--rule); font-size: 1rem; }
 .pty-run-d { color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 84px; }
 .pty-run-l { flex: 1 1 180px; }
 .pty-run-n, .pty-run-v { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .pty-run-w { font-weight: 600; }
-.pty-run-more { color: var(--ink-soft); }
+.pty-older summary { cursor: pointer; padding: 10px 0; font-weight: 600; }

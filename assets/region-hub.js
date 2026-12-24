@@ -53,6 +53,21 @@
     apply();
   }
 
+  const mapSection = svg?.closest('.rg-map-wrap');
+  if (mapSection && matchMedia('(max-width: 800px)').matches) {
+    const fold = document.createElement('details');
+    fold.className = 'rg-map-fold';
+    fold.innerHTML = '<summary>시군구 지도 보기</summary><div class="rg-pan" tabindex="0" role="group" aria-label="시군구 지도, 좌우로 이동"></div>';
+    mapSection.append(fold);
+    fold.querySelector('.rg-pan').append(svg);
+  }
+  const listTitle = list?.querySelector('summary');
+  const fullTitle = listTitle?.textContent;
+  let previousOpen = null;
+  const pastGroups = [...list.querySelectorAll('.rg-past')].map(group => ({
+    group, title: group.querySelector('summary').textContent, wasOpen: false,
+  }));
+
   function apply() {
     const t = q ? norm(q.value) : '';
     let n = 0;
@@ -64,12 +79,36 @@
     }
     for (const s of secs) {
       s.hidden = !s.querySelector('.rg-item:not([hidden])');
-      // 검색 중에는 접힌 '폐지·변경'도 펼친다 — 찾는 게 거기 있으면 안 보이면 안 된다
-      const d = s.querySelector('.rg-past');
-      if (d) d.open = !!t && !!d.querySelector('.rg-item:not([hidden])');
+      const count = s.querySelector('.rg-count');
+      if (count) count.hidden = !!t;
+    }
+    // 검색 중에는 일치한 옛 이름만 펼치고, 전체 건수와 혼동되지 않게 한다.
+    for (const entry of pastGroups) {
+      const { group, title } = entry;
+      if (t && previousOpen === null) entry.wasOpen = group.open;
+      if (!t && previousOpen === null) continue;
+      group.hidden = !!t && !group.querySelector('.rg-item:not([hidden])');
+      group.open = t ? !group.hidden : entry.wasOpen;
+      group.querySelector('summary').textContent = t ? '지금은 이 시도에 없는 이름' : title;
     }
     // 검색하면 목록을 펼친다(지도에 없는 일반구·옛 이름도 거기서 잡힌다)
-    if (list && t) list.open = true;
+    if (list && mapSection && listTitle) {
+      if (t) {
+        if (previousOpen === null) {
+          previousOpen = list.open;
+          document.querySelector('.rg-find').after(list);
+        }
+        list.open = true;
+        list.hidden = n === 0;
+        listTitle.textContent = '검색 결과';
+      } else if (previousOpen !== null) {
+        mapSection.after(list);
+        list.hidden = false;
+        list.open = previousOpen;
+        previousOpen = null;
+        listTitle.textContent = fullTitle;
+      }
+    }
     // 지도: 맞는 칸만 밝게 — 지우지 않는다
     if (svg) {
       svg.classList.toggle('is-searching', !!t);
@@ -78,7 +117,7 @@
         c.poly.classList.toggle('is-hit', on);
       }
     }
-    if (hit) hit.textContent = t ? `${n}곳` : '';
+    if (hit) hit.textContent = !t ? '' : n ? `${n}곳` : '일치하는 지역이 없습니다. 이름을 짧게 입력해 보세요.';
   }
 
   // 검색어 ↔ URL(?q=, replace) — '성남'으로 좁힌 목록을 링크로 보낼 수 있게.

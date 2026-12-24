@@ -3,7 +3,7 @@
 .pp-namesake-label {
   display: inline-block; padding: 4px 10px;
   background: var(--bg2); color: var(--ink-soft);
-  font-size: 12px; font-weight: 700;
+  font-size: 14px; font-weight: 700;
   border-radius: 2px; margin-bottom: 12px;
 }
 
@@ -16,7 +16,7 @@
 .pp-record { display: flex; gap: 22px; }
 .pp-stat { display: flex; flex-direction: column; align-items: center; min-width: 46px; }
 .pp-stat-num { font-size: 30px; font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pp-stat-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-top: 4px; }
+.pp-stat-label { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-top: 4px; }
 .pp-win .pp-stat-num { color: #1f7a4d; }
 .pp-loss .pp-stat-num { color: #c0392b; }
 @media (prefers-color-scheme: dark) {
@@ -28,14 +28,14 @@
 
 /* 지역·정당 — 라벨 붙여 무슨 값인지 명확히(예전 '경기도'만 떠서 헷갈림) */
 .pp-meta { display: flex; flex-direction: column; gap: 7px; padding-left: 24px; border-left: 1px solid var(--rule); }
-.pp-field { display: flex; align-items: center; gap: 9px; font-size: 13.5px; }
-.pp-field-k { font-size: 11px; font-weight: 700; color: var(--ink-mute); min-width: 30px; letter-spacing: 0.02em; }
+.pp-field { display: flex; align-items: center; gap: 9px; font-size: 16px; }
+.pp-field-k { font-size: 14px; font-weight: 700; color: var(--ink-mute); min-width: 34px; letter-spacing: 0.02em; }
 .pp-field-v { color: var(--ink); display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 
 .pp-party {
   display: inline-block;
-  font-size: 11px; font-weight: 700; padding: 2px 7px;
-  border: 1px solid; border-radius: 2px; white-space: nowrap;
+  font-size: 14px; font-weight: 700; padding: 2px 7px;
+  border: 1px solid; border-radius: 2px; white-space: normal; overflow-wrap: anywhere;
 }
 a.pp-party { text-decoration: none; cursor: pointer; transition: background .12s; }
 a.pp-party:hover { background: var(--bg2); }
@@ -52,11 +52,11 @@ a.pp-party:hover { background: var(--bg2); }
   /* 연도 · 선거 · 지역 · 정당(고정폭) · 순위 · 득표 · 결과
      정당 컬럼을 auto→고정폭으로: 행마다 정당명 길이가 달라도 뒤 컬럼들이 세로로 정렬됨.
      끝의 → 칸은 뺐다 — 행 전체가 링크다. */
-  grid-template-columns: 54px minmax(88px,1fr) minmax(104px,1.4fr) 110px 44px 60px 56px;
+  grid-template-columns: 54px minmax(88px,1fr) minmax(104px,1.4fr) 142px 48px 64px 56px;
   gap: 10px; align-items: center;
-  padding: 8px 4px;
+  padding: 14px 4px;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: 16px;
   text-decoration: none; color: inherit;
 }
 .pp-race:hover { background: var(--bg2); }
@@ -65,10 +65,10 @@ a.pp-party:hover { background: var(--bg2); }
 .pp-yr { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .pp-round { font-weight: 600; color: var(--ink); }
 .pp-place { color: var(--ink); }
-.pp-rk { font-size: 12px; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.pp-rk { font-size: 14px; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
 .pp-pct { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; }
 .pp-tag-cell { text-align: center; }
-.pp-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 2px; }
+.pp-tag { font-size: 14px; font-weight: 800; padding: 2px 7px; border-radius: 2px; }
 .pp-tag.pp-won { background: rgba(31,122,77,0.15); color: #1f7a4d; }
 .pp-tag.pp-lost { background: rgba(192,57,43,0.10); color: #c0392b; }
 @media (prefers-color-scheme: dark) {
@@ -81,24 +81,24 @@ a.pp-party:hover { background: var(--bg2); }
    좁은 화면에서 다른 칸이 다 눌린다. */
 .pp-rival {
   grid-column: 1 / -1;
-  font-size: 12px; color: var(--ink-soft);
+  font-size: 14px; color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   padding-top: 2px;
 }
 .pp-link a { color: var(--ink-soft); text-decoration: none; padding: 2px 6px; }
 .pp-link a:hover { color: var(--ink); }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .pp-race {
     grid-template-columns: 50px 1fr auto;
     grid-template-rows: auto auto auto;
     gap: 4px 8px;
-    padding: 8px 0;
+    padding: 14px 0;
   }
   .pp-yr { grid-row: 1; grid-column: 1; }
   .pp-round { grid-row: 1; grid-column: 2; }
   .pp-tag-cell { grid-row: 1; grid-column: 3; }
-  .pp-place { grid-row: 2; grid-column: 1 / 3; font-size: 12px; color: var(--ink-soft); }
+  .pp-place { grid-row: 2; grid-column: 1 / 3; font-size: 14px; color: var(--ink-soft); }
   .pp-pct { grid-row: 2; grid-column: 3; text-align: right; }
   .pp-pty { grid-row: 3; grid-column: 1 / 3; }
   .pp-rk, .pp-link { display: none; }
@@ -120,11 +120,11 @@ a.pp-party:hover { background: var(--bg2); }
   display: flex; align-items: baseline; gap: 8px;
 }
 .pp-pledge-toggle > summary::before {
-  content: '▸'; color: var(--ink-soft); font-size: 12px; transition: transform .15s;
+  content: '▸'; color: var(--ink-soft); font-size: 14px; transition: transform .15s;
 }
 .pp-pledge-toggle[open] > summary::before { content: '▾'; }
 .pp-pledge-count {
-  font-size: 12px; font-weight: 700; color: var(--ink-soft);
+  font-size: 14px; font-weight: 700; color: var(--ink-soft);
   background: var(--bg2); border-radius: 10px; padding: 1px 8px;
 }
 .pp-pledge-group { margin: 14px 0 20px; }
@@ -132,7 +132,7 @@ a.pp-party:hover { background: var(--bg2); }
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
   padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--rule);
 }
-.pp-pledge-where { font-size: 12px; color: var(--ink-soft); }
+.pp-pledge-where { font-size: 14px; color: var(--ink-soft); }
 .pp-pledge { border-bottom: 1px solid var(--rule); }
 .pp-pledge > summary {
   padding: 9px 0; display: flex; gap: 10px; align-items: baseline;
@@ -140,21 +140,21 @@ a.pp-party:hover { background: var(--bg2); }
 }
 .pp-pledge > summary:hover { color: var(--accent, var(--ink)); }
 .pp-pledge-n {
-  flex: none; width: 20px; font-size: 12px; font-weight: 700;
+  flex: none; width: 20px; font-size: 14px; font-weight: 700;
   color: var(--ink-soft); font-variant-numeric: tabular-nums;
 }
 .pp-pledge-t { flex: 1; min-width: 0; }
 /* 자동 추정 분야 — 원본 데이터가 아니므로 약하게. 정당 배지처럼 단정적으로 보이면 안 된다. */
 .pp-realm {
-  flex: none; font-size: 11px; font-weight: 600; color: var(--ink-soft);
+  flex: none; font-size: 14px; font-weight: 600; color: var(--ink-soft);
   background: var(--bg2); border-radius: 10px; padding: 1px 7px; cursor: help;
 }
 .pp-pledge-body {
-  white-space: pre-wrap; font-size: 13px; line-height: 1.7; color: var(--ink-soft);
+  white-space: pre-wrap; font-size: 16px; line-height: 1.7; color: var(--ink-soft);
   padding: 2px 0 14px 30px; overflow-wrap: anywhere;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .pp-pledge-body { padding-left: 0; }
 }
 
@@ -165,24 +165,24 @@ a.pp-party:hover { background: var(--bg2); }
 /* 정적 공약 목록 — person.js가 접이식 상세로 덮어쓰기 전의 기본형이자, 검색엔진이 읽는
    본문. 제목만 싣는다(본문은 수천 자라 지연 로드). */
 .pp-static-sec { margin-top: 22px; }
-.pp-static-sec h2 { font-size: 15px; font-weight: 800; margin: 0 0 8px; }
+.pp-static-sec h2 { font-size: 18px; font-weight: 800; margin: 0 0 8px; }
 .pp-static-sec h3 {
-  font-size: 12px; font-weight: 700; color: var(--ink-soft);
+  font-size: 14px; font-weight: 700; color: var(--ink-soft);
   margin: 12px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--rule);
 }
 .pp-static-pledges { margin: 0; padding-left: 20px; }
-.pp-static-pledges li { font-size: 13px; line-height: 1.7; }
+.pp-static-pledges li { font-size: 16px; line-height: 1.7; }
 
 /* ── 지역 허브 ────────────────────────────────────────────────────────────
    지도가 먼저다 — 지금 시군구를 칸 하나씩, 칸이 곧 링크. 이름 목록은 접어 두고
    (일반구·옛 이름까지 전부) 검색하면 펼친다. 알약 칩 400개를 늘어놓지 않는다. */
 .rg-count {
-  font-size: 12px; font-weight: 500; color: var(--ink-mute);
+  font-size: 14px; font-weight: 500; color: var(--ink-mute);
   margin-left: 8px; letter-spacing: 0;
 }
-.rg-sido-links { margin: 16px 0 0; font-size: 13px; line-height: 2; color: var(--ink-soft); }
+.rg-sido-links { margin: 16px 0 0; font-size: 16px; line-height: 2; color: var(--ink-soft); }
 .rg-sido-links .rg-sido-k { font-weight: 700; color: var(--ink); margin-right: 4px; }
-.rg-sido-links a { color: var(--ink); margin-right: 8px; text-decoration: none; border-bottom: 1px solid var(--rule); }
+.rg-sido-links a { display: inline-block; color: var(--ink); margin-right: 8px; text-decoration: none; border-bottom: 1px solid var(--rule); }
 .rg-sido-links a:hover { border-bottom-color: var(--ink); }
 
 .rg-map-wrap { margin: 14px 0 8px; }
@@ -199,13 +199,13 @@ a.pp-party:hover { background: var(--bg2); }
 
 /* 전체 목록 — 접힌 채로. 칩이 아니라 여러 단 이름 목록. */
 .rg-list { margin-top: 18px; }
-.rg-list > summary { font-size: 13px; color: var(--ink-soft); cursor: pointer; padding: 4px 0; }
+.rg-list > summary { font-size: 16px; color: var(--ink-soft); cursor: pointer; padding: 4px 0; }
 .rg-list .dash-section { margin: 14px 0 0; }
-.rg-list .dash-section-title { font-size: 14px; }
+.rg-list .dash-section-title { font-size: 16px; }
 .rg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 2px 12px; }
 .rg-item {
-  display: block; padding: 3px 0; color: var(--ink); font-size: 13px; text-decoration: none;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block; padding: 7px 0; color: var(--ink); font-size: 16px; text-decoration: none;
+  white-space: normal; overflow-wrap: anywhere; word-break: keep-all;
 }
 .rg-item:hover { text-decoration: underline; }
 .rg-item[hidden] { display: none; }
@@ -223,32 +223,38 @@ a.pp-party:hover { background: var(--bg2); }
 /* 인물 → 지역 진입. 정당 배지와 같은 줄 문법(칩)이되 색은 중립 — 지역엔 정당색이 없다. */
 .pp-regions { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .pp-region {
-  display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px;
+  display: inline-block; font-size: 14px; font-weight: 600; padding: 2px 7px;
   border: 1px solid var(--rule); border-radius: 999px;
-  color: var(--ink-soft); text-decoration: none; white-space: nowrap;
+  color: var(--ink-soft); text-decoration: none; white-space: normal; overflow-wrap: anywhere;
 }
 .pp-region:hover { border-color: var(--rule-strong); color: var(--ink); }
 
 /* 지역 허브 찾기 — 목록을 눈으로 훑는 대신 좁혀 들어간다. */
 .rg-find { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; flex-wrap: wrap; }
-.rg-find label { font-size: 13px; color: var(--ink-soft); }
+.rg-find label { font-size: 16px; font-weight: 700; }
+@media (max-width: 600px) {
+  .rg-find label { flex-basis: 100%; }
+  .rg-find input { min-width: 0; flex-basis: 70%; }
+}
 .rg-find input {
-  flex: 1 1 260px; max-width: 360px; padding: 7px 11px; font: inherit; font-size: 14px;
+  flex: 1 1 260px; max-width: 360px; padding: 7px 11px; font: inherit; font-size: 16px;
   border: 1px solid var(--rule-strong); border-radius: 6px;
   background: var(--bg); color: var(--ink);
 }
 .rg-find input:focus-visible { outline: 2px solid var(--accent, #0a5cb8); outline-offset: 1px; }
-.rg-hit { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.rg-hit:empty { display: none; }
+.rg-hit { font-size: 16px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 /* 폐지·변경된 행정구역 — 자료는 남기되 '내 지역 찾기' 동선에서는 접어 둔다. */
 .rg-past { margin-top: 8px; }
-.rg-past > summary { font-size: 13px; color: var(--ink-soft); cursor: pointer; padding: 2px 0; }
+.rg-list .rg-past { grid-column: 1 / -1; }
+.rg-past > summary { font-size: 16px; color: var(--ink-soft); cursor: pointer; padding: 2px 0; }
 .rg-item.is-past { color: var(--ink-soft); }
 
 /* ── 인물 허브 (/person/, /person/초성-ㄱ/) ─────────────────────────────
    4,326개 중 1,820개가 어느 정적 페이지에서도 링크되지 않아 sitemap에만 있었다.
    초성 갈래로 나눠 잇는 목록. */
 .ph-sec { margin-top: 26px; }
-.ph-sec h2 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+.ph-sec h2 { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
 .ph-groups {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px;
@@ -263,12 +269,12 @@ a.pp-party:hover { background: var(--bg2); }
 .ph-list { list-style: none; margin: 0; padding: 0; max-width: 800px; }
 .ph-list li {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
-  padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 13px;
+  padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 16px;
 }
 .ph-list a { color: var(--ink); font-weight: 600; text-decoration: none; }
 .ph-list a:hover { text-decoration: underline; }
-.ph-meta { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.ph-pager { display: flex; gap: 16px; margin-top: 20px; font-size: 13px; }
+.ph-meta { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ph-pager { display: flex; gap: 16px; margin-top: 20px; font-size: 16px; }
 .ph-pager a { color: var(--ink-soft); text-decoration: none; }
 .ph-pager a:hover { color: var(--ink); text-decoration: underline; }
 
@@ -281,12 +287,12 @@ a.pp-party:hover { background: var(--bg2); }
   background: var(--bg2);
   border-radius: 0 3px 3px 0;
 }
-.rg-kin p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+.rg-kin p { margin: 0; font-size: 16px; color: var(--ink-soft); line-height: 1.6; }
 .rg-kin a { color: var(--ink); font-weight: 600; }
 /* 합산 표시 — 원본 행과 합산 행을 눈으로 갈라야 한다. */
 .rg-mg {
   margin-left: 4px; padding: 1px 4px;
-  font-size: 10px; font-weight: 700;
+  font-size: 14px; font-weight: 700;
   color: var(--ink-soft); background: var(--bg3, var(--bg2));
   border-radius: 2px; vertical-align: middle;
 }
@@ -294,39 +300,40 @@ a.pp-party:hover { background: var(--bg2); }
 /* 이 지역 1위 ≠ 실제 당선자 — 기사에서 '표심'이라 부르는 그 대비.
    같은 회차엔 아무것도 붙이지 않는다. 다 붙이면 갈린 회차가 안 보인다. */
 .rg-swing {
-  margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6;
+  margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); line-height: 1.6;
 }
 .rg-swing b { color: var(--ink); }
 .rg-vs {
   display: inline-block; margin-left: 6px; padding: 1px 5px;
-  font-size: 11px; color: var(--ink-soft);
+  font-size: 14px; color: var(--ink-soft);
   border: 1px solid var(--rule); border-radius: 2px;
-  white-space: nowrap;
+  white-space: normal; overflow-wrap: anywhere;
 }
 
 /* 시도 페이지의 시군구 목록 — 아래 층으로 내려가는 길. */
 .rg-sec { margin-top: 26px; }
-.rg-sec h2 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+.rg-sec h2 { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
 .rg-units { display: flex; flex-wrap: wrap; gap: 6px; }
 .rg-units a {
   display: inline-block; padding: 4px 9px;
   border: 1px solid var(--rule); border-radius: 3px;
-  font-size: 13px; color: var(--ink); text-decoration: none;
+  font-size: 16px; color: var(--ink); text-decoration: none;
 }
 .rg-units a:hover { border-color: var(--rule-strong, var(--rule)); background: var(--bg2); }
 .rg-past { margin-top: 12px; }
-.rg-past summary { font-size: 12px; color: var(--ink-soft); cursor: pointer; }
+.rg-past summary { font-size: 14px; color: var(--ink-soft); cursor: pointer; }
 .rg-past .rg-units { margin-top: 8px; }
 .rg-past .rg-units a { color: var(--ink-soft); }
 
 /* 다른 지역과 나란히 — 지역에서 지역으로. */
-.rg-sim-none { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
-.rg-cmp-link { margin: 10px 0 0; font-size: 13px; }
+.rg-sim-none { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.rg-cmp-link { margin: 10px 0 0; font-size: 16px; }
 .rg-cmp-link a { color: var(--ink); font-weight: 600; }
 
 /* 두 지역 나란히 (/region/compare.html) */
 .rg-cmp-pick { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; }
-.rg-cmp-pick label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.cmp-table th, .cmp-pres th { font-size: 14px; }
+.rg-cmp-pick label { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
 .rg-cmp-pick input {
   width: 200px; max-width: calc(100vw - 110px); padding: 6px 9px; font: inherit; font-weight: 400;
   color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 3px;
@@ -334,23 +341,60 @@ a.pp-party:hover { background: var(--bg2); }
 .cmp-title { font-size: 18px; margin: 22px 0 4px; }
 .cmp-title a { color: var(--ink); }
 .cmp-vs { font-weight: 400; color: var(--ink-soft); font-size: 14px; }
-.cmp-how { font-size: 12px; color: var(--ink-soft); }
+.cmp-how { font-size: 14px; color: var(--ink-soft); }
 .cmp-wrap { overflow-x: auto; }
-.cmp-table, .cmp-pres { width: 100%; }
+.cmp-table, .cmp-pres { width: 100%; font-size: 16px; }
 .cmp-table td, .cmp-pres td { vertical-align: top; }
 .cmp-year { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
-.cmp-office, .cmp-cands { display: block; font-size: 11px; color: var(--ink-soft); }
+.cmp-office, .cmp-cands { display: block; font-size: 14px; color: var(--ink-soft); }
 .cmp-cell { min-width: 120px; }
 .cmp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .cmp-party { font-weight: 600; }
 .cmp-pct { font-variant-numeric: tabular-nums; }
-.cmp-turn { display: block; font-size: 11px; color: var(--ink-soft); }
-.cmp-none { color: var(--ink-soft); font-size: 12px; }
+.cmp-turn { display: block; font-size: 14px; color: var(--ink-soft); }
+.cmp-none { color: var(--ink-soft); font-size: 14px; }
 .cmp-bar { display: flex; height: 12px; background: var(--bg3, var(--bg2)); border-radius: 2px; overflow: hidden; min-width: 100px; }
 .cmp-bar span { display: block; height: 100%; }
-.cmp-bar-none { background: none; height: auto; font-size: 12px; color: var(--ink-soft); }
-.cmp-bar-num { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.cmp-bar-none { background: none; height: auto; font-size: 14px; color: var(--ink-soft); }
+.cmp-bar-num { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .cmp-cell { min-width: 0; }
   .cmp-bar { min-width: 60px; }
 }
+
+.pp-history-title { margin: 18px 0 4px; font-size: 18px; }
+.pp-pty .pp-party { border: none; padding: 0; }
+.pp-field-k { color: var(--ink-soft); }
+.rg-list > summary { font-weight: 700; color: var(--ink); }
+.rg-find input { min-height: 46px; }
+.rg-sido-links a { padding-inline: 3px; }
+
+/* 지역 기록 표만 좁은 화면에서 선거별로 묶는다. */
+.page:has(.rg-relate) .pp-static { font-size: 16px; }
+.page:has(.rg-relate) .pp-static caption { font-size: 18px; color: var(--ink); }
+.page:has(.rg-relate) .pp-static th { font-size: 14px; }
+@media (max-width: 800px) {
+  .page:has(.rg-relate) .pp-static {
+    display: block; min-width: 0; word-break: keep-all; overflow-wrap: anywhere;
+    thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    caption, tbody { display: block; }
+    tr {
+      display: grid; grid-template-columns: auto 1fr auto;
+      border-top: 1px solid var(--rule); padding: 14px 0; gap: 6px 8px;
+    }
+    td { border: 0; padding: 0; }
+    td:nth-child(1), td:nth-child(2), td:nth-child(3) { font-size: 14px; color: var(--ink-soft); }
+    td:nth-child(2) a { text-decoration: underline; text-underline-offset: 3px; }
+    td:nth-child(4) { grid-area: 2 / 3; text-align: right; align-self: center; }
+    td:nth-child(5) { grid-area: 2 / 1 / 3 / 3; font-weight: 700; font-size: 18px; }
+    td:nth-child(5)::before { content: '1위 '; }
+    td:nth-child(6) { grid-area: 3 / 1 / 4 / 3; font-weight: 700; }
+    td:nth-child(6)::before { content: '득표율 '; font-size: 14px; }
+    td:nth-child(7) { grid-area: 3 / 3; text-align: right; align-self: center; font-size: 14px; color: var(--ink-soft); }
+    td:nth-child(7)::before { content: '투표율 '; }
+  }
+  .rg-vs { margin-left: 4px; font-weight: 500; }
+}
+.rg-map-fold summary { cursor: pointer; padding: 8px 0; font-weight: 700; }
+.rg-pan { overflow: auto; max-height: 65vh; }
+.rg-pan .rg-map { width: 1150px; max-width: none; }

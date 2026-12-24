@@ -56,7 +56,7 @@ def party_link(name: str, known: set) -> str:
 
 
 def build_appearances(timeline: dict) -> dict:
-    """party → [{label, date, kind, n, metric}] (회차순)."""
+    """party → [{label, date, kind, n, metric}] (최근 선거부터)."""
     out = {}
     for r in timeline.get("rounds", []):
         kind, n, date = r.get("kind"), r.get("n"), r.get("date", "")
@@ -88,7 +88,7 @@ def build_appearances(timeline: dict) -> dict:
                 "label": label, "date": date, "kind": kind, "n": n, "metric": metric,
             })
     for party in out:
-        out[party].sort(key=lambda a: a["date"])
+        out[party].sort(key=lambda a: a["date"], reverse=True)
     return out
 
 
@@ -468,20 +468,23 @@ def render_runs(name: str) -> str:
     tot_c = sum(r["candidates"] for r in runs)
     tot_w = sum(r["won"] for r in runs)
     rows = []
-    for r in runs[:14]:
+    for r in runs:
         won = f'<span class="pty-run-w">당선 {r["won"]:,}명</span>' if r["won"] else ""
         rows.append(
             f'<li><span class="pty-run-d">{esc(r["date"])}</span>'
             f'<span class="pty-run-l">{esc(r["label"])}</span>'
             f'<span class="pty-run-n">후보 {r["candidates"]:,}명</span>'
             f'<span class="pty-run-v">{r["votes"]:,}표</span>{won}</li>')
-    more = (f'<li class="pty-run-more">그 밖에 {n_el - 14}번</li>' if n_el > 14 else "")
+    history = f'<ul class="pty-runs">{"".join(rows[:3])}</ul>'
+    if len(rows) > 3:
+        history += (f'<details class="pty-older"><summary>이전 출마 기록 {n_el - 3}건</summary>'
+                    f'<ul class="pty-runs">{"".join(rows[3:])}</ul></details>')
     # 득표 합계는 내지 않는다 — 대선 1표와 지선 투표지 7장을 더한 수는 뜻이 없다.
     head = (f'선거 {n_el}번에 후보 {tot_c:,}명을 냈고, '
             + (f'그중 {tot_w:,}명이 당선됐습니다.' if tot_w else "당선자는 없습니다."))
     return (f'<section class="pty-sec"><h2>출마 기록 <span class="pty-cnt">{n_el}</span></h2>'
             f'<p class="pty-run-sum">{head}</p>'
-            f'<ul class="pty-runs">{"".join(rows)}{more}</ul>'
+            f'{history}'
             f'<p class="fine">당선자가 없어도 후보를 낸 선거는 모두 넣었습니다. '
             f'지방선거 득표는 단체장·의원·비례대표 투표용지를 모두 더한 수입니다.</p></section>')
 
@@ -497,7 +500,7 @@ def _ym(d: str) -> str:
 def _stream_id(stream: str) -> str:
     """계열 이름 → 앵커 id. 한글 id는 URL에서 퍼센트 인코딩돼 링크가 지저분해진다."""
     return {"중도진보": "s-cl", "중도": "s-c", "보수": "s-r", "진보": "s-l",
-            "기타": "s-etc"}.get(stream or "", "s-etc")
+            "중도보수": "s-cr", "기타": "s-etc"}.get(stream or "", "s-etc")
 
 
 def render(name, info, known, appearances, members, regions=""):

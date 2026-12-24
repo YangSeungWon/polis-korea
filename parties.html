@@ -49,12 +49,22 @@
   <section class="intro">
     <h1>정당 계보<span class="info-i" tabindex="0" role="button" aria-label="보는 법">i<span class="info-pop">위쪽이 최근이고 아래로 갈수록 과거입니다. 가로 위치는 계보를 보기 쉽게 나눈 것일 뿐 이념의 좌우를 재지 않습니다.</span></span></h1>
   </section>
+  <div id="lin-find" hidden>
+    <label for="lin-query">정당 찾기</label>
+    <input type="search" id="lin-query" placeholder="옛 정당 이름도 검색할 수 있습니다" autocomplete="off">
+    <p role="status"></p>
+    <ul class="pi-list"></ul>
+  </div>
+  <details class="lin-chart">
+    <summary>합당·분당·개명 계보도</summary>
+    <p class="lin-guide">위쪽이 최근입니다. 좌우로 밀어 다른 정당을 볼 수 있습니다.</p>
   <div class="lin-toolbar">
     <span class="lin-legend"><i class="lin-lg lin-lg-merge"></i> 합당</span>
     <span class="lin-legend"><i class="lin-lg lin-lg-split"></i> 분당</span>
     <span class="lin-legend"><i class="lin-lg lin-lg-rename"></i> 개명</span>
   </div>
   <div id="lin-graph" class="lin-graph"><p class="lin-loading">불러오는 중…</p></div>
+  </details>
 <!-- PARTY_INDEX_START — scripts/build/build_party_pages.py 자동 갱신. 손수정 X.
      계보도(lineage.js)가 같은 링크를 렌더 후에 만들지만, 그건 렌더 후에만 존재한다. -->
   <section class="ph-sec" aria-label="정당 목록">
@@ -65,7 +75,7 @@
         <ul class="pi-list"><li><a href="/party/%EA%B5%AD%EB%AF%BC%EC%9D%98%EB%AF%B8%EB%9E%98/">국민의미래</a><span class="pi-span">2024~2024</span></li><li><a href="/party/%EA%B5%AD%EB%AF%BC%ED%98%81%EB%AA%85%EB%8B%B9/">국민혁명당</a><span class="pi-span">2021~2022</span></li><li><a href="/party/%EA%B8%B0%EB%8F%85%EC%9E%90%EC%9C%A0%ED%86%B5%EC%9D%BC%EB%8B%B9/">기독자유통일당</a><span class="pi-span">2020~2021</span></li><li><a href="/party/%EB%AF%B8%EB%9E%98%ED%86%B5%ED%95%A9%EB%8B%B9/">미래통합당</a><span class="pi-span">2020~2020</span></li><li><a href="/party/%EB%AF%B8%EB%9E%98%ED%95%9C%EA%B5%AD%EB%8B%B9/">미래한국당</a><span class="pi-span">2020~2020</span></li><li><a href="/party/%EA%B8%B0%EB%8F%85%EC%9E%90%EC%9C%A0%EB%8B%B9/">기독자유당</a><span class="pi-span">2016~2020</span></li><li><a href="/party/%EC%9E%90%EC%9C%A0%ED%95%9C%EA%B5%AD%EB%8B%B9/">자유한국당</a><span class="pi-span">2017~2020</span></li><li><a href="/party/%EC%83%88%EB%A1%9C%EC%9A%B4%EB%B3%B4%EC%88%98%EB%8B%B9/">새로운보수당</a><span class="pi-span">2020~2020</span></li><li><a href="/party/%EB%B0%94%EB%A5%B8%EC%A0%95%EB%8B%B9/">바른정당</a><span class="pi-span">2017~2018</span></li><li><a href="/party/%EC%83%88%EB%88%84%EB%A6%AC%EB%8B%B9/">새누리당</a><span class="pi-span">2012~2017</span></li><li><a href="/party/%ED%95%9C%EB%82%98%EB%9D%BC%EB%8B%B9/">한나라당</a><span class="pi-span">1997~2012</span></li><li><a href="/party/%EC%B9%9C%EB%B0%95%EC%97%B0%EB%8C%80/">친박연대</a><span class="pi-span">2008~2012</span></li><li><a href="/party/%EC%B0%B8%EC%A3%BC%EC%9D%B8%EC%97%B0%ED%95%A9/">참주인연합</a><span class="pi-span">2007~2008</span></li><li><a href="/party/%EB%AF%BC%EC%A3%BC%EA%B5%AD%EB%AF%BC%EB%8B%B9%282000%29/">민주국민당(2000)</a><span class="pi-span">2000~2004</span></li><li><a href="/party/%EC%8B%A0%ED%95%9C%EA%B5%AD%EB%8B%B9/">신한국당</a><span class="pi-span">1995~1997</span></li><li><a href="/party/%EB%AF%BC%EC%A3%BC%EC%9E%90%EC%9C%A0%EB%8B%B9/">민주자유당</a><span class="pi-span">1990~1995</span></li><li><a href="/party/%EB%AF%BC%EC%A3%BC%EC%A0%95%EC%9D%98%EB%8B%B9/">민주정의당</a><span class="pi-span">1981~1990</span></li><li><a href="/party/%EB%AF%BC%EC%A3%BC%ED%95%9C%EA%B5%AD%EB%8B%B9/">민주한국당</a><span class="pi-span">1981~1988</span></li><li><a href="/party/%ED%95%9C%EA%B5%AD%EA%B5%AD%EB%AF%BC%EB%8B%B9/">한국국민당</a><span class="pi-span">1981~1988</span></li><li><a href="/party/%EB%AF%BC%EC%A3%BC%EA%B3%B5%ED%99%94%EB%8B%B9/">민주공화당</a><span class="pi-span">1963~1980</span></li><li><a href="/party/%EC%9E%90%EC%9C%A0%EB%8B%B9/">자유당</a><span class="pi-span">1951~1970</span></li><li><a href="/party/%EA%B5%AD%EB%AF%BC%EC%9D%98%EB%8B%B9%281963%29/">국민의당(1963)</a><span class="pi-span">1963~1964</span></li><li><a href="/party/%EC%9E%90%EC%9C%A0%EB%AF%BC%EC%A3%BC%EB%8B%B9/">자유민주당</a><span class="pi-span">1963~1964</span></li><li><a href="/party/%EB%8C%80%ED%95%9C%EA%B5%AD%EB%AF%BC%EB%8B%B9/">대한국민당</a><span class="pi-span">1948~1958</span></li></ul>
       </details>
     </div>
-    <div class="pi-group" id="s-etc"><h3 class="pi-stream">중도보수<span class="ph-meta">6</span></h3>
+    <div class="pi-group" id="s-cr"><h3 class="pi-stream">중도보수<span class="ph-meta">6</span></h3>
       <ul class="pi-list"><li><a href="/party/%EA%B0%9C%ED%98%81%EC%8B%A0%EB%8B%B9/">개혁신당</a><span class="pi-span">2024</span></li></ul>
       <details class="pi-past"><summary>사라진 정당 5개</summary>
         <ul class="pi-list"><li><a href="/party/%EC%9E%90%EC%9C%A0%EC%84%A0%EC%A7%84%EB%8B%B9/">자유선진당</a><span class="pi-span">2008~2012</span></li><li><a href="/party/%EC%9E%90%EC%9C%A0%EB%AF%BC%EC%A3%BC%EC%97%B0%ED%95%A9/">자유민주연합</a><span class="pi-span">1995~2006</span></li><li><a href="/party/%EA%B5%AD%EB%AF%BC%EC%8B%A0%EB%8B%B9/">국민신당</a><span class="pi-span">1997~1998</span></li><li><a href="/party/%ED%86%B5%EC%9D%BC%EA%B5%AD%EB%AF%BC%EB%8B%B9/">통일국민당</a><span class="pi-span">1992~1994</span></li><li><a href="/party/%EC%8B%A0%EB%AF%BC%EC%A3%BC%EA%B3%B5%ED%99%94%EB%8B%B9/">신민주공화당</a><span class="pi-span">1987~1990</span></li></ul>

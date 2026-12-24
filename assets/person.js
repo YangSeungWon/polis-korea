@@ -168,7 +168,7 @@
   function renderTimelineCard(races, label) {
     // 실제 선거일순 — 같은 해 대선(3월)·재보궐(6월) 등 월까지 구분. date 없으면 year fallback.
     const dkey = (r) => r.date || (r.year ? String(r.year) : '');
-    races = races.slice().sort((a, b) => dkey(a).localeCompare(dkey(b)));
+    races = races.slice().sort((a, b) => dkey(b).localeCompare(dkey(a)));
     const wins = races.filter((r) => r.won).length;
     const parties = [];
     const seen = new Set();
@@ -179,7 +179,7 @@
     // 자료 누락처럼 보인다. 정당 없는 직만 뛴 경우임을 밝힌다.
     const allPartyless = parties.length === 0 && races.every((r) => PARTYLESS_TC.has(r.tc));
 
-    const rows = races.map((r) => {   // 최근이 아래로(오름차순) — 검색과 통일
+    const rows = races.map((r) => {
       const tag = r.won ? '<span class="pp-tag pp-won">당선</span>' : '<span class="pp-tag pp-lost">낙선</span>';
       const pct = r.pct != null ? `${(+r.pct).toFixed(1)}%` : '—';
       const rank = r.rank && r.rank < 99 ? `${r.rank}위` : '';
@@ -208,6 +208,7 @@
           ${regionField(races)}
         </div>
       </div>
+      <h2 class="pp-history-title">출마 이력</h2>
       <div class="pp-races">${rows}</div>
     </section>`;
   }
