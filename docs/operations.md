@@ -34,6 +34,16 @@
 과거 확정 선거 결과는 갱신 대상이 아니다. 기관별 주기와 확인된 휴간은 health.py를 따른다.
 지연은 원출처 발표 여부를 확인하라는 신호이며 수집기 결함의 확정 판정은 아니다.
 
+## 국회 명부
+
+tracker 작업이 매일 명부 기준일을 확인하고 7일이 지나면 열린국회정보에서 다시 받는다.
+GitHub Actions에 `ASSEMBLY_API_KEY`가 필요하다. 키가 없거나 명부와 홈 검증이 실패하면
+기존 명부와 의석을 유지하고 경고한다. 운영 감시는 명부 기준일로부터 8일이 지나면 지연으로 표시한다.
+
+로컬에서는 `scripts/fetch/fetch_assembly_members.py`, `scripts/build/sync_home_status.py`,
+`tests/test_assembly_now.py`, `scripts/build/build_home_capabilities.py`,
+`scripts/build/build_sitemap.py` 순서로 실행한다.
+
 ## 자체발표 소스
 
 갤럽은 `fetch_gallup_self.py --recent`로 공식 목록에서 최신 보고서 번호를 찾는다.

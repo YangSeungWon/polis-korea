@@ -80,6 +80,14 @@ def git_date(rel: str) -> str | None:
         return None
 
 
+def latest_date(data):
+    if "members" in data:
+        return data.get("_meta", {}).get("fetched") or ""
+    return max((value[:10] for row in data.get("records") or [] if isinstance(row, dict)
+                for value in [row.get("period_end") or row.get("date")]
+                if isinstance(value, str) and len(value) >= 10 and value[4] == "-"), default="")
+
+
 def data_date(rel: str) -> str | None:
     """파일 **안의** 가장 최근 조사일. records[].period_end 또는 records[].date.
 
@@ -95,19 +103,9 @@ def data_date(rel: str) -> str | None:
     """
     fp = ROOT / rel
     try:
-        recs = json.loads(fp.read_text(encoding="utf-8")).get("records") or []
-    except Exception:
+        return latest_date(json.loads(fp.read_text(encoding="utf-8"))) or None
+    except (OSError, ValueError, TypeError, AttributeError):
         return None
-    best = ""
-    for r in recs:
-        if not isinstance(r, dict):
-            continue
-        for k in ("period_end", "date"):
-            v = r.get(k)
-            if isinstance(v, str) and len(v) >= 10 and v[4] == "-":
-                best = max(best, v[:10])
-                break
-    return best or None
 
 
 # **정기적으로 갱신되어야 하는 것만** 본다. 확정된 회차 결과나 캡처가 끝난 공약은
@@ -134,6 +132,7 @@ PAUSES = {
 CI_BLOCKED = {"realmeter"}
 
 REFRESH_TARGETS = [
+    ("국회 의원 명부", "data/assembly/current.json", 8, "assembly"),
     # (라벨, 파일, 주기(일), 소스 키)
     ("갤럽 국정평가", "data/polls/approval_gallup.json", 10, "gallup"),
     # 차기주자는 국정평가와 **주기가 다르다**. 갤럽 '장래 정치 지도자 선호도'는
@@ -181,7 +180,9 @@ def data_freshness(today: date | None = None) -> list[dict]:
             out.append({"label": label, "state": "fetch_failed", "last": None,
                         "next": None, "note": "파일 없음"})
             continue
-        d = data_date(rel) or git_date(rel)
+        d = data_date(rel)
+        if not d and key != "assembly":
+            d = git_date(rel)
         last = None
         if d:
             try:

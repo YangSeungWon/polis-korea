@@ -7,7 +7,7 @@
   let regionList = [];  // data/regions/index.json — 지역 페이지 카드
   let electionList = []; // data/archive_index.json — 선거 페이지 카드
   let filterRound = '';
-  const MAX_RESULTS = 200;
+  const PAGE_SIZE = 10;
 
   async function load() {
     try {
@@ -16,7 +16,7 @@
       items = j.items || [];
       window.__searchMeta = j._meta || {};
     } catch (e) {
-      $('#meta').textContent = '인덱스 로드 실패';
+      $('#meta').textContent = '검색 자료를 불러오지 못했습니다.';
       return;
     }
     // 정당 메타(단일 출처) — 정당명/등록약칭 매칭 → 정당 페이지 카드. 실패해도 인물검색은 동작.
@@ -162,6 +162,16 @@
   function render(rawQ) {
     syncURL(rawQ);
     const q = normalize(rawQ);
+    const listEl = $('#list');
+    const more = $('#search-more');
+    $('#search-examples').hidden = Boolean(q || filterRound);
+    more.hidden = true;
+    more.onclick = null;
+    if (!q && !filterRound) {
+      listEl.replaceChildren();
+      $('#meta').textContent = '검색어를 입력하거나 선거 종류를 선택하세요.';
+      return;
+    }
     const partyMatches = filterRound ? [] : matchParties(q);
     const regionMatches = filterRound ? [] : matchRegions(q);
     const electionMatches = matchElections(q);
@@ -184,23 +194,22 @@
     // 정렬: race 많은 사람 먼저, 동수면 최근 연도
     groups.sort((a, b) => b.items.length - a.items.length
       || (Math.max(...b.items.map((x) => x.y || 0)) - Math.max(...a.items.map((x) => x.y || 0))));
-    const capGroups = groups.slice(0, MAX_RESULTS);
     const partyMeta = [[electionMatches, '선거'], [regionMatches, '지역'], [partyMatches, '정당']]
       .filter(([m]) => m.length).map(([m, l]) => `${l} ${m.length} · `).join('');
-    $('#meta').textContent = q || filterRound
-      ? `${partyMeta}${filtered.length.toLocaleString()}건 · ${groups.length.toLocaleString()}명${groups.length > MAX_RESULTS ? ` · 상위 ${MAX_RESULTS}명 표시` : ''}`
-      : '검색어를 입력하세요';
+    $('#meta').textContent = partyMeta || groups.length
+      ? `${partyMeta}인물 ${groups.length.toLocaleString()}명 · 출마 기록 ${filtered.length.toLocaleString()}건`
+      : '검색 결과가 없습니다. 이름이나 지역을 짧게 입력해 보세요.';
 
     // 정적 페이지(/person/{name-dob}/)는 dob + 당선 이력(pg) 있을 때만. 없으면 동적 검색.
     const personHref = (g) =>
       (g.dob && g.page) ? `/person/${encodeURIComponent(g.name + '-' + g.dob)}/`
                         : `/person.html?name=${encodeURIComponent(g.name)}`;
 
-    const html = capGroups.map((g) => {
+    const renderGroup = (g) => {
       const list = g.items.slice().sort((a, b) => (a.y || 0) - (b.y || 0));  // 최근이 아래로(오름차순)
       const parties = [...new Set(list.map((x) => x.p).filter(Boolean))].slice(0, 4);
       const years = list.map((x) => x.y).filter(Boolean);
-      const yspan = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
+      const yspan = years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join('–') : '';
       const wins = list.filter((x) => x.w).length;
       const meta = [];
       if (g.dob) meta.push(g.dob);
@@ -221,19 +230,33 @@
           <span class="s-sub-tag ${it.w ? 's-won' : 's-lost'}">${it.w ? '당선' : '낙선'}</span>
         </${tag}>`;
       }).join('');
+      const records = `<div class="s-sub-list">${sub}</div>`;
+      const fold = list.length > 1 && groups.length > 1 && normalize(g.name) !== q;
       return `<li class="s-item s-group">
         <a class="s-link s-group-hdr" href="${personHref(g)}">
           <span class="s-name">${escapeHtml(g.name)}</span>
-          <span class="s-group-count">${wins === list.length ? `${wins}회` : `당선 ${wins} · 출마 ${list.length}`} · ${yspan}</span>
+          <span class="s-group-count">${wins === list.length ? `당선 ${wins}회` : `당선 ${wins} · 출마 ${list.length}`} · ${yspan}</span>
           <span class="s-group-parties">${parties.map(partyBadge).join('')}</span>
           <span class="s-meta">${escapeHtml(metaTxt)}</span>
           <span class="s-group-arrow">인물 →</span>
         </a>
-        <div class="s-sub-list">${sub}</div>
+        ${fold ? `<details class="s-history"><summary>출마 기록 ${list.length}건</summary>${records}</details>` : records}
       </li>`;
-    }).join('');
-    $('#list').innerHTML = electionMatches.map(electionCard).join('') + regionMatches.map(regionCard).join('')
-      + partyMatches.map(partyCard).join('') + html;
+    };
+    listEl.innerHTML = electionMatches.map(electionCard).join('') + regionMatches.map(regionCard).join('')
+      + partyMatches.map(partyCard).join('');
+    let shown = 0;
+    function appendPage(focus) {
+      const next = groups.slice(shown, shown + PAGE_SIZE);
+      const start = listEl.childElementCount;
+      listEl.insertAdjacentHTML('beforeend', next.map(renderGroup).join(''));
+      shown += next.length;
+      more.hidden = shown >= groups.length;
+      more.textContent = `인물 ${Math.min(PAGE_SIZE, groups.length - shown)}명 더 보기`;
+      if (focus) listEl.children[start]?.querySelector('a')?.focus();
+    }
+    more.onclick = () => appendPage(true);
+    appendPage(false);
   }
 
   function escapeHtml(s) {

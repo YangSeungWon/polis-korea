@@ -5,7 +5,7 @@ NBS = 엠브레인퍼블릭·케이스탯·코리아리서치·한국리서치 �
 
 '(NBS) 통계표'의 <표1> 국정운영 평가 — '전체' 행:
   ①매우잘하고있다 ②잘하는편 ③잘못하는편 ④매우잘못 모름 T2(①+②) B2(③+④) 계
-정수% (소수 아님). 긍정 = ①+②, 부정 = ③+④. ①+②+③+④+모름 ≈ 100 검증.
+정수% (소수 아님). T2·B2 공표 합계 우선. ①+②+③+④+모름 ≈ 100 검증.
 표2(잘하는 점)·표3(잘못하는 점)·표4(신뢰도)는 4단 합이 100 안 돼 자동 배제 + 제목 필터.
 목차(<표..> 페이지)는 전체행 없어 자동 우회. subject=president_on(직무정지 제외).
 
@@ -28,6 +28,7 @@ import fitz  # pymupdf
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "parse"))
 sys.path.insert(0, str(ROOT / "scripts" / "build"))
+from approval_totals import approval_totals  # noqa: E402
 from parse_pdf_v2 import _repair_cid  # noqa: E402
 from cid_decode import repair_text, needs_repair  # noqa: E402
 from extract_approval import load_meta  # noqa: E402
@@ -85,14 +86,10 @@ def extract_page(pg, debug=False) -> dict | None:
         ints = [int(t) for _, t in ws if _INT.match(t)]
         if len(ints) < 5:
             continue
-        a, b, c, d, dk = ints[0], ints[1], ints[2], ints[3], ints[4]
-        pos, neg, sum5 = a + b, c + d, a + b + c + d + dk
+        result = approval_totals(ints, agency="nbs")
         if debug:
-            print(f"      전체행 ints={ints[:9]} → 긍정{pos} 부정{neg} ①~④+모름={sum5}", file=sys.stderr)
-        # ①+②+③+④+모름 ≈ 100 (approval 4단 구조 확인 — 이유·투표의향 표 배제)
-        if 97 <= sum5 <= 103 and pos > 0 and neg > 0:
-            return {"positive": float(pos), "negative": float(neg)}
-        return None  # 제목 아래 첫 전체행이 approval 구조 아니면 이 page 포기
+            print(f"      전체행 ints={ints[:9]} → {result}", file=sys.stderr)
+        return result
     return None
 
 

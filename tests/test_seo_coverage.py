@@ -211,6 +211,9 @@ def main() -> int:
     print(f"\n[신선도] 수집 {len(weeks)}주")
     check_freshness(weeks)
     check_absence_model(weeks)
+    recent = sorted(weeks)[-4:]
+    if len(recent) == 4 and all(weeks[w].get("rows") == 0 for w in recent):
+        print("::warning::최근 4회 검색 노출 집계가 모두 0행입니다. GSC 속성과 원본 보고서를 확인하세요.")
 
     print("\n[층] sitemap 층이 전부 수집되는가")
     check_layers_covered(weeks, sm)

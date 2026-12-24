@@ -3,7 +3,7 @@
 리얼미터 정례조사 PDF는 괘선(+---+) ASCII 표라 extract_text가 행을 잘 보존한다.
 '◈ ○○○ 대통령 국정수행 평가' 표의 **'전 체' 행**에서:
   ①매우잘한다 ②잘하는편 ③잘못하는편 ④매우잘못함 [◐긍정 ◐부정] 모름 [계]
-긍정 = ①+②, 부정 = ③+④ (집계열 ◐와 일치). 4단 합+모름 ≈ 100 검증.
+◐ 공표 합계 우선. 4단 합+모름 ≈ 100 검증.
 subject = 조사일 현직 대통령(president_on), 직무정지 기간 제외(extract_approval_gallup.subject_for).
 
 리얼미터는 갤럽과 달리 월별 통합 표가 없어(현재 조사 1건) 달 매칭 불필요.
@@ -26,6 +26,7 @@ import fitz  # pymupdf — 빠른 prefilter
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "parse"))
 sys.path.insert(0, str(ROOT / "scripts" / "build"))
+from approval_totals import approval_totals  # noqa: E402
 from parse_pdf_v2 import _repair_cid  # noqa: E402
 from cid_decode import repair_text, needs_repair  # noqa: E402
 from extract_approval import load_meta  # noqa: E402
@@ -73,17 +74,10 @@ def extract_page(pg, debug=False) -> dict | None:
             pcts = [float(x) for x in _DEC.findall(ln2)]
             if len(pcts) < 4:
                 continue
-            a, b, c, d = pcts[0], pcts[1], pcts[2], pcts[3]
-            pos, neg = a + b, c + d
-            sum4 = a + b + c + d
+            result = approval_totals(pcts, agency="realmeter")
             if debug:
-                print(f"      전체행: {pcts[:8]} → 긍정{pos:.1f} 부정{neg:.1f} sum4{sum4:.1f}", file=sys.stderr)
-            # 4단 합 ≈ 100 (모름 0~15). 집계열 있으면 pcts[4]≈pos로 교차검증.
-            if 85 <= sum4 <= 100.5 and pos > 0 and neg > 0:
-                if len(pcts) >= 6 and abs(pcts[4] - pos) > 1.5 and abs(pcts[4] - neg) > 1.5:
-                    # 5번째 값이 긍/부 집계와 안 맞으면 컬럼 해석 의심 → skip
-                    pass
-                return {"positive": round(pos, 1), "negative": round(neg, 1)}
+                print(f"      전체행: {pcts[:8]} → {result}", file=sys.stderr)
+            return result
         return None  # 국정 제목은 찾았으나 전체행 해석 실패
     return None
 

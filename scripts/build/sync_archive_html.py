@@ -12,6 +12,8 @@ archive HTML 4개 (8th-local·9th-local·21st-pres·22nd-general)는 head/footer
   python3 scripts/build/sync_archive_html.py --id 21st-pres-2025  # 한 회차만
 """
 from __future__ import annotations
+from collections import Counter
+from html import escape
 import argparse
 import json
 import re
@@ -1535,9 +1537,32 @@ def render_bottom_nav(neighbors: dict, current: dict) -> str:
     return f'<nav class="{cls}">{nav_cell(prev_meta, "prev")}{center}{nav_cell(next_meta, "next")}</nav>\n'
 
 
-def render_ar_list(metas: list[dict]) -> str:
+def home_result(r: dict) -> str:
+    """선거 당시 결과만 표시한다. 현재 의석은 별도 현황에서 제공한다."""
+    if r.get("kind") == "presidential":
+        for c in r.get("presCandidates") or []:
+            if c.get("name") == r.get("winner") and c.get("pct") is not None:
+                return f'{c["name"]} 당선 · 득표율 {c["pct"]}%'
+    if r.get("kind") == "national_assembly" and r.get("partySeats"):
+        party, seats = max(r["partySeats"], key=lambda x: x[1])
+        return f'{party} {seats}석 · 전체 {sum(n for _, n in r["partySeats"])}석'
+    if r.get("kind") == "local" and r.get("sidoWinners"):
+        winners = list(r["sidoWinners"].values())
+        parties = Counter(w.get("party") if isinstance(w, dict) else w for w in winners)
+        party, count = parties.most_common(1)[0]
+        if party and None not in parties:
+            return f'광역단체장 {len(winners)}곳 중 {party} {count}곳'
+    return ""
+
+
+def render_ar_list(metas: list[dict], *, home=False) -> str:
     """index.html 회차 아카이브 목록 — 날짜 desc 정렬. 재보궐은 회차가 아니고(날짜 기반)
     결과지도도 없어 빈 썸네일이 됨 → 제외(전용 허브 /byelection/ 가 따로 있음)."""
+    results = {}
+    if home:
+        timeline = json.loads((ROOT / "data/timeline.json").read_text())
+        results = {(r["date"], r["kind"]): home_result(r) for r in timeline["rounds"]
+                   if not r.get("upcoming")}
     rows = []
     for m in sorted(metas, key=lambda x: x["date"], reverse=True):
         if m.get("kind") == "byelection":
@@ -1554,6 +1579,16 @@ def render_ar_list(metas: list[dict]) -> str:
                 thumb = (f'<img class="ar-list-thumb" src="/og/maps/{m["id"]}/{v}.png" '
                          f'alt="" loading="lazy" decoding="async">')
                 break
+        if home:
+            kind = "national_assembly" if m["kind"] == "general_election" else m["kind"]
+            result = results.get((m["date"], kind), "") if label == "확정" else ""
+            rows.append(
+                f'      <a class="ar-list-row" href="{ar["page"]}">{thumb}'
+                f'<span class="home-record"><strong>{escape(m["name"])}</strong>'
+                f'<span>{escape(result or label)}</span></span>'
+                f'<span class="home-date">{m["date"]} · {escape(label)}</span></a>'
+            )
+            continue
         rows.append(
             f'      <a class="ar-list-row" href="{ar["page"]}">{thumb}'
             f'<span>{m["date"]}</span><span>{m["name"]}</span>'
@@ -1577,7 +1612,7 @@ def sync_recent_html(metas: list[dict], check: bool) -> bool:
     # 최근 N개가 실제로 N개가 된다(정렬 전에 자르면 재보궐이 섞여 줄어든다).
     recent = [m for m in sorted(metas, key=lambda x: x["date"], reverse=True)
               if m.get("kind") != "byelection"][:AR_RECENT_N]
-    new_html = html[:start_end] + render_ar_list(recent) + "\n      " + html[ei:]
+    new_html = html[:start_end] + render_ar_list(recent, home=True) + "\n      " + html[ei:]
     if new_html == html:
         return False
     if not check:

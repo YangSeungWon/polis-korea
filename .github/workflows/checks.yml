@@ -68,6 +68,12 @@ jobs:
         with:
           node-version: '24'
 
+      - name: 국정평가 원문 합계 대조
+        run: python tests/test_approval_totals.py
+
+      - name: 국회 명부와 홈 의석 정합
+        run: python tests/test_assembly_now.py
+
       - name: 운영 감시 회귀 검사
         run: python tests/test_operations.py
 

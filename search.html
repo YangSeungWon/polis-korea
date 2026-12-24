@@ -49,11 +49,11 @@
 <main class="page">
   <section class="intro">
     <h1>통합 검색</h1>
-    <p class="lede">후보 이름, 지역, 정당으로 찾습니다. 낙선한 출마 기록도 나옵니다.</p>
+    <p class="lede">지역, 인물, 정당, 선거를 찾습니다.</p>
   </section>
 
   <section class="search-controls">
-    <input id="q" type="search" placeholder="이름·지역·정당 (예: 이재명, 강남구, 더민주)" autocomplete="off" autofocus>
+    <input id="q" type="search" aria-label="통합 검색" placeholder="예: 강남구, 2024 총선" autocomplete="off" autofocus>
     <div class="search-filters" id="filters">
       <button class="seg-btn is-active" data-round="">전체</button>
       <button class="seg-btn" data-round="대선">대선</button>
@@ -64,12 +64,19 @@
   </section>
 
   <section class="search-results">
-    <div class="search-meta" id="meta">인덱스 불러오는 중…</div>
+    <div class="search-meta" id="meta" role="status">검색 자료를 불러오는 중…</div>
+    <nav id="search-examples" aria-label="검색 예시">
+      <span>검색 예시</span>
+      <a href="/search.html?q=강남구">강남구</a>
+      <a href="/search.html?q=2024%20총선">2024 총선</a>
+      <a href="/search.html?q=21대%20대선">21대 대선</a>
+    </nav>
     <ol class="search-list" id="list"></ol>
+    <button type="button" id="search-more" aria-controls="list" hidden>더 보기</button>
   </section>
 
   <footer class="foot">
-    <p class="fine">당선인 단위 인덱스. 후보 전체·여론조사는 각 회차 아카이브에서 조회.</p>
+    <p class="fine">낙선한 기록도 포함합니다. 전체 후보와 여론조사는 <a href="/elections.html">선거별 결과</a>에서 확인하세요.</p>
   </footer>
 </main>
 

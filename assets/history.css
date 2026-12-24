@@ -238,7 +238,14 @@
   position: absolute; top: 6px; right: 444px; z-index: 6;
   display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
 }
-@media (max-width: 900px) { .hist-viz-toggles { right: 6px; } }
+@media (max-width: 900px) {
+  .hist-viz-toggles {
+    position: static; order: -1; flex-flow: row wrap; align-items: end;
+    justify-content: space-between; gap: 8px; margin-top: 8px;
+  }
+  .hist-viz-toggles .enc-fam, .hist-viz-toggles .fig-tool, .time-anchor #election-date { font-size: 14px; }
+  .hist-viz-toggles .fig-tool { padding: 9px; }
+}
 .hist-viz-toggles .seg { margin: 0; }
 
 /* 38선 참조선 라벨 (1·2대 geo) */

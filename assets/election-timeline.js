@@ -119,7 +119,7 @@
       const L = LANE[key];
       const row = list.filter((e) => typeOf(e) === key).sort((a, b) => ts(a) - ts(b));
       if (!row.length) continue;
-      chips += `<div class="ptc-row"><span class="ptc-lane" style="color:${L.color}">${L.label}</span>`;
+      chips += `<div class="ptc-row"><span class="ptc-lane">${L.label}</span>`;
       for (const e of row) {
         const isCur = e.slug === curSlug;
         chips += `<a class="ptc-chip${isCur ? ' is-current' : ''}" href="${href(e)}" style="--c:${colorOf(e, L.color, isCur)}" title="${e.name} · ${e.date}${e.party ? ' · ' + e.party : ''}">${shortLabel(e)}</a>`;

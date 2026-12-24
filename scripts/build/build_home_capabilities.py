@@ -166,24 +166,24 @@ def build(c: dict) -> str:
     spark = approval_spark()
     out = [START + " — scripts/build/build_home_capabilities.py 자동 갱신. 손수정 X. -->"]
     out.append('  <section class="dash-section cap-sec">')
-    out.append('    <h2 class="dash-section-title">더 볼 것</h2>')
+    out.append('    <h2 class="dash-section-title">주제별 찾기</h2>')
 
     groups = [
         ("여론", [
             ("/tracker.html", "지지율 추이",
-             "대통령 국정 평가와 정당 지지도가 그동안 어떻게 움직였는지", spark),
+             "대통령 국정 평가와 정당 지지도", spark),
             ("/polls.html", "여론조사",
-             "선거 전 여론조사가 실제 결과와 얼마나 맞았는지", ""),
+             "조사 1위와 실제 당선인 비교", ""),
         ]),
         ("사람", [
             ("/search.html", "출마 이력",
-             "한 사람이 언제 어느 당으로 나와 이기고 졌는지", ""),
+             "후보별 소속 정당과 당락", ""),
         ]),
-        ("맥락", [
+        ("정치사", [
             ("/parties.html", "정당사",
-             "정당이 어디서 갈라지고 합쳐졌는지", ""),
+             "창당과 합당, 당명 변경", ""),
             ("/chronology.html", "근현대사 연표",
-             "개헌·정변·항쟁과 선거를 시간순으로 한 줄에", ""),
+             "주요 사건과 선거를 시간순으로", ""),
         ]),
     ]
     if c["pledge"]:
@@ -191,7 +191,7 @@ def build(c: dict) -> str:
         # 한 선거의 것처럼 읽게 된다. 선거 수는 범위라 남긴다.
         groups[1][1].append(
             ("/person/", "선거공약",
-             f"선거 {c['pledge_rounds']}개에서 후보들이 낸 공약서 원문(낙선자 포함)", ""))
+             f"선거 {c['pledge_rounds']}회의 후보자 공약서 원문", ""))
 
     for label, rows in groups:
         out.append(f'    <div class="cap-group">')

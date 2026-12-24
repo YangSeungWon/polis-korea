@@ -100,7 +100,7 @@
     for (let v = 0; v <= yMax; v += yStep) {
       const y = yOf(v);
       g += `<line x1="${P.l}" y1="${y.toFixed(1)}" x2="${W - P.r}" y2="${y.toFixed(1)}" stroke="var(--rule,#e6e9ef)" stroke-width="0.5"/>`;
-      g += `<text x="${P.l - 6}" y="${(y + 3).toFixed(1)}" font-size="11" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
+      g += `<text x="${P.l - 6}" y="${(y + 3).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
     }
     if (opts.noYears) return g;   // 차기주자: 연도선은 클러스터별 라벨로 별도 처리
     const y0 = new Date(tMin).getFullYear(), y1 = new Date(tMax).getFullYear();
@@ -109,7 +109,7 @@
       if (t < tMin || t > tMax) continue;
       const x = xOf(t);
       g += `<line x1="${x.toFixed(1)}" y1="${P.t}" x2="${x.toFixed(1)}" y2="${H - P.b}" stroke="var(--rule,#e6e9ef)" stroke-width="0.4" stroke-dasharray="2 3"/>`;
-      g += `<text x="${x.toFixed(1)}" y="${H - P.b + 14}" font-size="11" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${yr}</text>`;
+      g += `<text x="${x.toFixed(1)}" y="${H - P.b + 14}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${yr}</text>`;
     }
     return g;
   }
@@ -125,7 +125,7 @@
   function wrapChart(W, H, P, yMax, yStep, yOf, inner, aria) {
     let ax = `<rect x="0" y="0" width="${P.l}" height="${H}" fill="var(--bg,#fff)"/>`;
     for (let v = 0; v <= yMax; v += yStep) {
-      ax += `<text x="${P.l - 6}" y="${(yOf(v) + 3).toFixed(1)}" font-size="11" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
+      ax += `<text x="${P.l - 6}" y="${(yOf(v) + 3).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="end">${v}</text>`;
     }
     return `<svg class="tk-axisfix" viewBox="0 0 ${P.l} ${H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${ax}</svg>`
       + `<div class="tk-scroll"><svg class="tk-body" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${aria}">${inner}</svg></div>`;
@@ -190,7 +190,7 @@
   function renderApproval(records) {
     if (!records.length) return `<div class="tk-empty">${emptyText('데이터 없음')}</div>`;
     const houseOf = {};   // house effect는 아래 표로만 노출 — 추세선엔 미적용(원자료 그대로).
-    const W = 960, H = 360, P = { l: 30, r: 64, t: 28, b: 22 };
+    const W = 960, H = 360, P = { l: 38, r: 64, t: 28, b: 22 };
     const tMin = Math.min(...records.map((r) => ms(r.period_end)));
     const tMax = Math.max(...records.map((r) => ms(r.period_end)));
     const yMax = 100;
@@ -204,7 +204,7 @@
       if (b <= a) return;
       const x0 = xOf(a), x1 = xOf(b);
       bands += `<rect x="${x0.toFixed(1)}" y="${P.t}" width="${(x1 - x0).toFixed(1)}" height="${H - P.t - P.b}" fill="${i % 2 ? 'var(--ink)' : 'transparent'}" opacity="${i % 2 ? 0.03 : 0}"/>`;
-      bands += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${P.t - 12}" font-size="11" font-weight="700" fill="var(--ink-soft,#5b6573)" text-anchor="middle">${p.name}</text>`;
+      bands += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${P.t - 12}" font-size="14" font-weight="700" fill="var(--ink-soft,#5b6573)" text-anchor="middle">${p.name}</text>`;
       bands += `<line x1="${x0.toFixed(1)}" y1="${P.t}" x2="${x0.toFixed(1)}" y2="${H - P.b}" stroke="var(--rule-strong,#c4c9d2)" stroke-width="0.6"/>`;
     });
 
@@ -232,7 +232,7 @@
         const last = tail && tail[tail.length - 1];
         if (last) {
           body += `<circle cx="${xOf(last.t).toFixed(1)}" cy="${yOf(last.v).toFixed(1)}" r="2.6" fill="${color}"/>`;
-          body += `<text x="${(xOf(last.t) + 4).toFixed(1)}" y="${(yOf(last.v) + 3).toFixed(1)}" font-size="11.5" fill="${color}" font-weight="700">${Math.round(last.v)}</text>`;
+          body += `<text x="${(xOf(last.t) + 4).toFixed(1)}" y="${(yOf(last.v) + 3).toFixed(1)}" font-size="14" fill="${color}" font-weight="700">${Math.round(last.v)}</text>`;
         }
       }
       return body;
@@ -270,7 +270,7 @@
     const parties = Object.keys(series);
     if (!parties.length) return `<div class="tk-empty">${emptyText('데이터 없음')}</div>`;
     yMax = Math.min(60, Math.ceil(yMax / 10) * 10 + 5);
-    const W = 960, H = 380, P = { l: 30, r: 100, t: 16, b: 22 };  // r: 풀네임 라벨 여백
+    const W = 960, H = 380, P = { l: 38, r: 100, t: 16, b: 22 };  // r: 풀네임 라벨 여백
     const xOf = (t) => P.l + (t - tMin) / (tMax - tMin || 1) * (W - P.l - P.r);
     const yOf = (v) => P.t + (1 - v / yMax) * (H - P.t - P.b);
     const grid = gridAxes(W, H, P, tMin, tMax, yMax, 10, xOf, yOf);
@@ -301,18 +301,18 @@
     const activeL = labelsArr.filter((L) => !L.gone).sort((a, b) => a.y - b.y);
     let ly = -99;
     for (const L of activeL) {
-      let yy = L.y + 3; if (yy - ly < 13) yy = ly + 13; ly = yy;
-      labels += `<text x="${(W - P.r + 5).toFixed(1)}" y="${yy.toFixed(1)}" font-size="11.5" fill="${L.color}" font-weight="700">${L.party}</text>`;
+      let yy = L.y + 3; if (yy - ly < 16) yy = ly + 16; ly = yy;
+      labels += `<text x="${(W - P.r + 5).toFixed(1)}" y="${yy.toFixed(1)}" font-size="14" fill="${L.color}" font-weight="700">${L.party}</text>`;
     }
     const goneL = labelsArr.filter((L) => L.gone).sort((a, b) => a.x - b.x || a.y - b.y);
     const placed = [];
     for (const L of goneL) {
       let yy = L.y;
-      for (const q of placed) if (Math.abs(q.x - L.x) < 72 && Math.abs(q.yy - yy) < 13) yy = q.yy + 13;
+      for (const q of placed) if (Math.abs(q.x - L.x) < 72 && Math.abs(q.yy - yy) < 16) yy = q.yy + 16;
       placed.push({ x: L.x, yy });
       labels += `<circle cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="1.8" fill="${L.color}"/>`;
       if (yy - L.y > 2) labels += `<line x1="${L.x.toFixed(1)}" y1="${L.y.toFixed(1)}" x2="${(L.x + 4).toFixed(1)}" y2="${(yy).toFixed(1)}" stroke="${L.color}" stroke-width="0.5" stroke-opacity="0.4"/>`;
-      labels += `<text x="${(L.x + 5).toFixed(1)}" y="${(yy + 3).toFixed(1)}" font-size="11.5" fill="${L.color}" font-weight="700">${L.party}</text>`;
+      labels += `<text x="${(L.x + 5).toFixed(1)}" y="${(yy + 3).toFixed(1)}" font-size="14" fill="${L.color}" font-weight="700">${L.party}</text>`;
     }
     const body = dots + lines + labels;  // 점 먼저(아래), 선·라벨 위에
     return wrapChart(W, H, P, yMax, 10, yOf, `${grid}${body}`, title);
@@ -348,7 +348,7 @@
     const names = Object.keys(series);
     if (!names.length) return `<div class="tk-empty">${emptyText('데이터 없음')}</div>`;
     yMax = Math.min(60, Math.ceil(yMax / 10) * 10 + 5);
-    const W = 960, H = 380, P = { l: 30, r: 96, t: 16, b: 26 };
+    const W = 960, H = 380, P = { l: 38, r: 96, t: 16, b: 26 };
     const yOf = (v) => P.t + (1 - v / yMax) * (H - P.t - P.b);
 
     // 빈 구간 압축 — 활성 시점을 대선 국면 클러스터로(200일+ 비면 끊김), 폭은 지속기간 비례.
@@ -382,7 +382,7 @@
     clusters.forEach((c, i) => {
       const ya = new Date(c.tStart).getFullYear(), yb = new Date(c.tEnd).getFullYear();
       const lab = ya === yb ? `${ya}` : `${ya}–${String(yb).slice(2)}`;
-      grid += `<text x="${((c.x0 + c.x1) / 2).toFixed(1)}" y="${(H - P.b + 16).toFixed(1)}" font-size="11" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${lab}</text>`;
+      grid += `<text x="${((c.x0 + c.x1) / 2).toFixed(1)}" y="${(H - P.b + 16).toFixed(1)}" font-size="14" fill="var(--ink-mute,#8a93a3)" text-anchor="middle">${lab}</text>`;
       if (i > 0) grid += `<text x="${(c.x0 - BREAK / 2).toFixed(1)}" y="${((P.t + H - P.b) / 2).toFixed(1)}" font-size="15" fill="var(--rule-strong,#c4c9d2)" text-anchor="middle" font-weight="700">∥</text>`;
     });
 
@@ -417,7 +417,7 @@
       for (const L of arr) {
         labels += `<circle cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="1.8" fill="${L.color}"/>`;
         if (lx - L.x > 6) labels += `<line x1="${(L.x + 2).toFixed(1)}" y1="${L.y.toFixed(1)}" x2="${(lx - 1).toFixed(1)}" y2="${L.y.toFixed(1)}" stroke="${L.color}" stroke-width="0.5" stroke-opacity="0.4"/>`;
-        labels += `<text x="${lx.toFixed(1)}" y="${(L.y + 3).toFixed(1)}" font-size="11.5" fill="${L.color}" font-weight="700">${L.name}</text>`;
+        labels += `<text x="${lx.toFixed(1)}" y="${(L.y + 3).toFixed(1)}" font-size="14" fill="${L.color}" font-weight="700">${L.name}</text>`;
       }
     });
     return wrapChart(W, H, P, yMax, 10, yOf, `${grid}${dots}${lines}${labels}`, aria);
@@ -448,7 +448,7 @@
     const names = Object.keys(series);
     if (!names.length) { host.innerHTML = `<div class="tk-empty">${emptyText('데이터 없음')}</div>`; return; }
     yMax = Math.min(60, Math.ceil(yMax / 10) * 10);
-    const W = 960, H = 360, P = { l: 30, r: 84, t: 16, b: 22 };
+    const W = 960, H = 360, P = { l: 38, r: 84, t: 16, b: 22 };
     const xOf = (t) => P.l + (t - tMin) / (tMax - tMin || 1) * (W - P.l - P.r);
     const yOf = (v) => P.t + (1 - v / yMax) * (H - P.t - P.b);
     const grid = gridAxes(W, H, P, tMin, tMax, yMax, 10, xOf, yOf);
@@ -468,7 +468,7 @@
       if (last) lab.push({ name, x: xOf(last.t), y: yOf(last.v), color });
     }
     lab.sort((a, b) => a.y - b.y); let ly = -99;
-    for (const L of lab) { let yy = L.y + 3; if (yy - ly < 13) yy = ly + 13; ly = yy; labels += `<text x="${(W - P.r + 5).toFixed(1)}" y="${yy.toFixed(1)}" font-size="11.5" fill="${L.color}" font-weight="700">${L.name}</text>`; }
+    for (const L of lab) { let yy = L.y + 3; if (yy - ly < 16) yy = ly + 16; ly = yy; labels += `<text x="${(W - P.r + 5).toFixed(1)}" y="${yy.toFixed(1)}" font-size="14" fill="${L.color}" font-weight="700">${L.name}</text>`; }
     host.innerHTML = `<div class="tk-scroll"><svg class="tk-body" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="장래 정치 지도자 자유응답 추이">${grid}${dots}${lines}${labels}</svg></div>`;
     attachHover('tk-glead');
     declareHost('tk-glead', 'tkglead');

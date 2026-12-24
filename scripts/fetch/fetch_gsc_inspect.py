@@ -107,8 +107,8 @@ def refresh_targets(store: dict, layers: dict[str, str], n: int) -> list[str]:
     말한다. 움직임 없음도 결과이므로 층마다 표본이 있어야 한다.
     """
     by: dict[str, list[str]] = {}
-    for p in sorted(store, key=lambda x: store[x].get("asked") or ""):
-        by.setdefault(layers.get(p, "?"), []).append(p)
+    for p in sorted(store.keys() & layers.keys(), key=lambda x: (store[x].get("asked") or "", x)):
+        by.setdefault(layers[p], []).append(p)
     out, i = [], 0
     while len(out) < n and any(by.values()):
         for layer in sorted(by):
@@ -237,6 +237,9 @@ def main() -> int:
                 halt.set(); quota = 1
                 print(f"\n429 — 하루 쿼터({DAILY}) 소진. 지금까지 것을 저장하고 멈춘다.",
                       flush=True)
+            return
+        if "error" in res or not res.get("verdict"):
+            print(f"::warning::URL 검사 실패 {path} — 이전 결과 유지", flush=True)
             return
         with lock:
             if path in store:

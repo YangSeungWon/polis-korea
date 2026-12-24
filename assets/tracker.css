@@ -7,7 +7,7 @@
   padding-bottom: 8px; border-bottom: 2px solid var(--ink);
 }
 .tk-section-title { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; margin: 0; }
-.tk-section-meta { font-size: 12px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tk-section-meta { font-size: 14px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .tk-chart { width: 100%; overflow: hidden; position: relative; }
 .tk-chart .tk-scroll { width: 100%; }
@@ -15,20 +15,20 @@
 .tk-chart svg.tk-axisfix { display: none; }   /* 데스크톱: 본문 svg 자체 Y축 사용 */
 
 /* 모바일: 9년 시계열이 압축돼 빽빽 → 본문만 가로 스크롤, Y축은 좌측 고정 오버레이 */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .tk-section-head { flex-direction: column; align-items: flex-start; gap: 4px; }
   .tk-section-meta { white-space: normal; }
   .tk-chart { overflow: visible; }
   .tk-chart .tk-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
-  .tk-chart svg.tk-body { width: auto; height: 240px; max-width: none; }
+  .tk-chart svg.tk-body { width: auto; height: 340px; max-width: none; }
   .tk-chart svg.tk-axisfix {
     display: block; position: absolute; left: 0; top: 0;
-    height: 240px; width: auto; z-index: 3; pointer-events: none;
+    height: 340px; width: auto; z-index: 3; pointer-events: none;
   }
 }
 
 /* 국정평가 긍/부정 범례 */
-.tk-legend { display: flex; gap: 16px; margin: 4px 0 10px; font-size: 12px; }
+.tk-legend { display: flex; gap: 16px; margin: 4px 0 10px; font-size: 14px; }
 .tk-legend .tk-leg { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); }
 .tk-legend .tk-leg-dot { width: 14px; height: 4px; border-radius: 1px; display: inline-block; }
 /* 긍·부정 색 — 라이트/다크 분리 (차트의 legible() 보정과 시각적으로 맞춤) */
@@ -44,14 +44,14 @@
 /* 차트 데이터 라벨(당명·수치) — 배경색 외곽선(halo)로 선·격자 위에서도 읽힘. 축 라벨은 bg 위라 무해. */
 .tk-body text { paint-order: stroke; stroke: var(--bg); stroke-width: 2.2px; stroke-linejoin: round; }
 
-.tk-empty { color: var(--ink-mute); font-size: 13px; padding: 20px 0; }
-#tk-loading { display: flex; align-items: center; color: var(--ink-soft); font-size: 13px; padding: 16px 0; }
+.tk-empty { color: var(--ink-mute); font-size: 14px; padding: 20px 0; }
+#tk-loading { display: flex; align-items: center; color: var(--ink-soft); font-size: 14px; padding: 16px 0; }
 
 /* 기관별 lean 표 */
 
-.tk-lean-tbl { border-collapse: collapse; font-size: 12.5px; width: 100%; max-width: 460px; font-variant-numeric: tabular-nums; }
+.tk-lean-tbl { border-collapse: collapse; font-size: 14px; width: 100%; max-width: 460px; font-variant-numeric: tabular-nums; }
 .tk-lean-tbl th, .tk-lean-tbl td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--rule); }
-.tk-lean-tbl th { font-size: 11px; color: var(--ink-soft); font-weight: 700; line-height: 1.1; }
+.tk-lean-tbl th { font-size: 14px; color: var(--ink-soft); font-weight: 700; line-height: 1.1; }
 .tk-lean-tbl td.ag { text-align: left; font-weight: 600; color: var(--ink); }
 .tk-lean-tbl td.pos { color: #1f6feb; font-weight: 700; }
 .tk-lean-tbl td.neg { color: #c0392b; font-weight: 700; }
@@ -62,28 +62,33 @@
 :root[data-theme="dark"] .tk-lean-tbl td.pos { color: #6ea8ff; }
 :root[data-theme="dark"] .tk-lean-tbl td.neg { color: #e56457; }
 .tk-lean-tbl td.z { color: var(--ink-mute); }
-.tk-lean-tbl td.n { color: var(--ink-mute); font-size: 11px; }
+.tk-lean-tbl td.n { color: var(--ink-mute); font-size: 14px; }
 
 /* hover 툴팁 */
 #tk-tip {
   position: fixed; z-index: 1000; display: none; pointer-events: none;
   background: var(--ink); color: var(--bg);
-  padding: 6px 9px; border-radius: 3px; font-size: 11.5px; line-height: 1.45;
+  padding: 6px 9px; border-radius: 3px; font-size: 14px; line-height: 1.45;
   box-shadow: 0 4px 14px var(--shadow, rgba(0,0,0,0.3)); max-width: 240px;
   font-variant-numeric: tabular-nums;
 }
 #tk-tip b { color: #fff; font-weight: 700; }
 :root[data-theme="dark"] #tk-tip b, .tk-tip b { color: var(--ink); }
 #tk-tip .tk-tip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
-#tk-tip .tk-tip-src { display: block; margin-top: 3px; font-size: 9.5px; opacity: 0.62; font-variant-numeric: normal; }
+#tk-tip .tk-tip-src { display: block; margin-top: 3px; font-size: 14px; opacity: 1; font-variant-numeric: normal; }
 .tk-chart svg { cursor: crosshair; }
 
 
 /* 정적 요약 — JS 없이도 읽히는 현재 지표. 차트는 이걸 대체하지 않고 위에 얹힌다. */
-.tk-summary { margin: 0 0 18px; }
-.tk-sum-grid { display: flex; flex-wrap: wrap; gap: 10px 28px; }
-.tk-sum-item { min-width: 200px; }
-.tk-sum-label { font-size: 12.5px; color: var(--ink-soft); }
-.tk-sum-value { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-.tk-sum-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
-.tk-sum-meta { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-soft); max-width: 62ch; }
+.tk-summary { margin: 0 0 26px; }
+.tk-sum-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,420px),1fr)); gap: 18px 42px; }
+.tk-sum-item { border-top: 2px solid var(--ink); padding-top: 12px; word-break: keep-all; }
+.tk-sum-label { font-size: 17px; font-weight: 600; margin: 0; }
+.tk-sum-value { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: clamp(21px, 6vw, 28px); font-weight: 700; letter-spacing: -.035em; margin: 4px 0; }
+.tk-sum-sub { font-size: 16px; }
+.tk-sum-date { color: var(--ink-soft); font-size: 14px; margin-top: 8px; }
+.tk-sum-meta { margin-top: 16px; border-block: 1px solid var(--rule-strong); font-size: 16px; }
+.tk-sum-meta summary { padding: 11px 0; font-weight: 600; cursor: pointer; }
+.tk-sum-meta p { max-width: 66ch; margin: 0 0 14px; }
+
+.tk-sum-sub span { display: inline-block; }

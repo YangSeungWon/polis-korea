@@ -86,16 +86,89 @@
   </div>
 </header>
 
-<main class="page">
-  <!-- 사이트 정의. h1이 없으면 검색엔진이 주제를 잡을 앵커가 없고, 처음 온 사람도
-       '무엇을 하는 곳인지'를 패널 모양으로 유추해야 한다. 키워드를 나열하지 않고
-       실제 범위만 적는다. -->
+<main class="page home-page">
   <section class="home-intro">
-    <h1 class="home-h1">대한민국 선거·정당·여론 데이터</h1>
-    <p class="home-lede">1948년부터 치른 대선·총선·지방선거의 결과를 지역별로 싣고,
-      정당의 계보와 여론조사 추이를 함께 담았습니다.</p>
+    <h1 class="home-h1">대한민국 선거 결과</h1>
+    <form class="home-search" role="search" action="/search.html" method="get">
+      <input type="search" name="q" aria-label="지역, 인물, 정당 검색" placeholder="지역, 인물, 정당 이름" required>
+      <button type="submit">검색</button>
+    </form>
+    <nav class="home-links" aria-label="바로가기">
+      <a href="/region/">지역별 결과</a>
+      <a href="/tracker.html">지지율 추이</a>
+      <a href="/history.html">선거 지도</a>
+    </nav>
   </section>
-  <section class="status-overview-v2" id="status-overview" hidden>
+
+  <div class="home-directory">
+  <section class="dash-section home-recent">
+    <div class="dash-section-head">
+      <h2 class="dash-section-title">최근 선거</h2>
+      <a class="dash-section-link" href="/elections.html">전체 선거 →</a>
+    </div>
+    <div class="ar-list">
+      <!-- AR_RECENT_START — scripts/build/sync_archive_html.py 자동 갱신. 손수정 X. -->
+      <a class="ar-list-row" href="/archive/9th-local-2026/"><img class="ar-list-thumb" src="/og/maps/9th-local-2026/gov-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제9회 전국동시지방선거</strong><span>광역단체장 16곳 중 더불어민주당 12곳</span></span><span class="home-date">2026-06-03 · 확정</span></a>
+      <a class="ar-list-row" href="/archive/21st-pres-2025/"><img class="ar-list-thumb" src="/og/maps/21st-pres-2025/sido-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제21대 대통령선거</strong><span>이재명 당선 · 득표율 49.42%</span></span><span class="home-date">2025-06-03 · 확정</span></a>
+      <a class="ar-list-row" href="/archive/22nd-general-2024/"><img class="ar-list-thumb" src="/og/maps/22nd-general-2024/seats.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제22대 국회의원선거</strong><span>더불어민주당 161석 · 전체 300석</span></span><span class="home-date">2024-04-10 · 확정</span></a>
+      <a class="ar-list-row" href="/archive/8th-local-2022/"><img class="ar-list-thumb" src="/og/maps/8th-local-2022/gov-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제8회 전국동시지방선거</strong><span>광역단체장 17곳 중 국민의힘 12곳</span></span><span class="home-date">2022-06-01 · 확정</span></a>
+      <a class="ar-list-row" href="/archive/20th-pres-2022/"><img class="ar-list-thumb" src="/og/maps/20th-pres-2022/sido-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제20대 대통령선거</strong><span>윤석열 당선 · 득표율 48.56%</span></span><span class="home-date">2022-03-09 · 확정</span></a>
+      <a class="ar-list-row" href="/archive/21st-general-2020/"><img class="ar-list-thumb" src="/og/maps/21st-general-2020/seats.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제21대 국회의원선거</strong><span>더불어민주당 163석 · 전체 300석</span></span><span class="home-date">2020-04-15 · 확정</span></a>
+      <!-- AR_RECENT_END -->
+    </div>
+  </section>
+
+  <!-- CAPS_START — scripts/build/build_home_capabilities.py 자동 갱신. 손수정 X. -->
+  <section class="dash-section cap-sec">
+    <h2 class="dash-section-title">주제별 찾기</h2>
+    <div class="cap-group">
+      <h3 class="cap-eyebrow">여론</h3>
+      <a class="cap-row" href="/tracker.html">
+        <span class="cap-name">지지율 추이</span>
+        <span class="cap-desc">대통령 국정 평가와 정당 지지도</span>
+        <span class="cap-viz-cell"><svg class="cap-viz" viewBox="0 0 168 44" preserveAspectRatio="none" role="img" aria-label="현 정부 국정지지율 — 5개 조사기관 월별 중앙값" focusable="false"><polygon points="0,44 0.0,11.4 9.3,8.8 18.7,14.7 28.0,15.0 37.3,17.6 46.7,12.9 56.0,15.2 65.3,14.1 74.7,12.9 84.0,8.5 93.3,6.0 102.7,10.2 112.0,21.9 121.3,21.9 130.7,29.2 140.0,35.1 149.3,35.2 158.7,34.9 168.0,40.0 168,44" fill="currentColor" opacity="0.13"/><polyline points="0.0,11.4 9.3,8.8 18.7,14.7 28.0,15.0 37.3,17.6 46.7,12.9 56.0,15.2 65.3,14.1 74.7,12.9 84.0,8.5 93.3,6.0 102.7,10.2 112.0,21.9 121.3,21.9 130.7,29.2 140.0,35.1 149.3,35.2 158.7,34.9 168.0,40.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>
+      </a>
+      <a class="cap-row" href="/polls.html">
+        <span class="cap-name">여론조사</span>
+        <span class="cap-desc">조사 1위와 실제 당선인 비교</span>
+        <span class="cap-viz-cell"></span>
+      </a>
+    </div>
+    <div class="cap-group">
+      <h3 class="cap-eyebrow">사람</h3>
+      <a class="cap-row" href="/search.html">
+        <span class="cap-name">출마 이력</span>
+        <span class="cap-desc">후보별 소속 정당과 당락</span>
+        <span class="cap-viz-cell"></span>
+      </a>
+      <a class="cap-row" href="/person/">
+        <span class="cap-name">선거공약</span>
+        <span class="cap-desc">선거 13회의 후보자 공약서 원문</span>
+        <span class="cap-viz-cell"></span>
+      </a>
+    </div>
+    <div class="cap-group">
+      <h3 class="cap-eyebrow">정치사</h3>
+      <a class="cap-row" href="/parties.html">
+        <span class="cap-name">정당사</span>
+        <span class="cap-desc">창당과 합당, 당명 변경</span>
+        <span class="cap-viz-cell"></span>
+      </a>
+      <a class="cap-row" href="/chronology.html">
+        <span class="cap-name">근현대사 연표</span>
+        <span class="cap-desc">주요 사건과 선거를 시간순으로</span>
+        <span class="cap-viz-cell"></span>
+      </a>
+    </div>
+  </section>
+  <p class="cap-fresh">자료 갱신 <time datetime="2026-12-24">2026-12-24</time>. 출처는 각 화면에 적었습니다.</p>
+  <!-- CAPS_END -->
+
+  </div>
+
+  <details class="home-fold">
+    <summary>대통령·국회·지방정부 현황과 선거 일정</summary>
+  <section class="status-overview-v2" id="status-overview">
     <div class="status-timeline-strip" id="status-timeline-strip"></div>
     <div class="status-cards-row" data-map-host="status" data-map-self="1"
          aria-label="지금 대통령·국회·지방정부">
@@ -111,7 +184,7 @@
       <a class="status-card" data-slot="assembly" href="/archive/22nd-general-2024/">
         <div class="status-label">국회 · 총선</div><div class="card-heading"><span class="card-heading-n">22대 총선</span><span class="card-heading-date">2024-04-10</span></div>
         <div class="status-value" id="status-asm-top">더불어민주당 <b>161</b>석 · 국민의힘 <b>108</b>석 · 더불어민주연합 <b>14</b>석 · 조국혁신당 <b>12</b>석 · 개혁신당 <b>3</b>석</div>
-        <div class="status-now" id="status-asm-now"><span class="status-now-k">지금</span><span class="leg-item">더불어민주당 <b>161</b></span><span class="leg-item">국민의힘 <b>109</b></span><span class="leg-item">조국혁신당 <b>12</b></span><span class="leg-item">무소속 <b>8</b></span><span class="leg-item">진보당 <b>4</b></span><span class="leg-item">개혁신당 <b>3</b></span><span class="leg-item">기본소득당 <b>1</b></span><span class="leg-item">사회민주당 <b>1</b></span><span class="leg-item">공석 <b>1</b></span><span class="status-now-d">2026-11-19 국회 의원 명부 기준</span></div>
+        <div class="status-now" id="status-asm-now"><span class="status-now-k">지금</span><span class="leg-item">더불어민주당 <b>161</b></span><span class="leg-item">국민의힘 <b>109</b></span><span class="leg-item">조국혁신당 <b>12</b></span><span class="leg-item">무소속 <b>8</b></span><span class="leg-item">진보당 <b>4</b></span><span class="leg-item">개혁신당 <b>3</b></span><span class="leg-item">기본소득당 <b>1</b></span><span class="leg-item">사회민주당 <b>1</b></span><span class="leg-item">공석 <b>1</b></span><span class="status-now-d">2026-12-24 국회 의원 명부 기준</span></div>
         <div class="status-meta" id="status-asm-meta">300석 · 임기 4년 · 2028-04까지</div>
       </a>
       <a class="status-card" data-slot="local" href="/archive/9th-local-2026/">
@@ -122,11 +195,13 @@
       <!-- STATUS_STATIC_END -->
     </div>
   </section>
-
+  </details>
+  <details class="home-fold">
+    <summary><span id="dash-phase-title">제9회 지방선거 결과</span> 지도</summary>
   <section class="dash-section">
     <div class="dash-section-head">
-      <h2 class="dash-section-title">제9회 지방선거 결과</h2>
-      <a class="dash-section-link" href="/archive/9th-local-2026/">9회 지선 아카이브 →</a>
+
+      <a class="dash-section-link" href="/archive/9th-local-2026/">전체 결과 →</a>
     </div>
     <div class="dash-grid">
       <a class="dash-panel" href="/governor/">
@@ -152,9 +227,10 @@
     </div>
     <div id="dash-legend" class="dash-legend"></div>
   </section>
-
+  </details>
+  <details class="home-fold">
+    <summary>1948년부터 선거별로 보기</summary>
   <section class="dash-section">
-    <h2 class="dash-section-title">역대</h2>
     <div id="dash-election-dir" class="poll-tl-host"></div><!-- 선거 고르기 3레인 타임라인 → 종합 결과 -->
     <div class="dash-grid dash-grid-2">
       <a class="dash-panel" href="history.html">
@@ -164,76 +240,13 @@
       </a>
 
       <a class="dash-panel" href="timeline.html">
-        <h2>역대 판세</h2>
+        <h2>정당별 판세 변화</h2>
         <div class="dash-sub">1948년부터 회차마다 어느 당이 얼마나 얻었는지</div>
         <span class="dash-more">역대 판세 →</span>
       </a>
     </div>
   </section>
-
-  <!-- CAPS_START — scripts/build/build_home_capabilities.py 자동 갱신. 손수정 X. -->
-  <section class="dash-section cap-sec">
-    <h2 class="dash-section-title">더 볼 것</h2>
-    <div class="cap-group">
-      <h3 class="cap-eyebrow">여론</h3>
-      <a class="cap-row" href="/tracker.html">
-        <span class="cap-name">지지율 추이</span>
-        <span class="cap-desc">대통령 국정 평가와 정당 지지도가 그동안 어떻게 움직였는지</span>
-        <span class="cap-viz-cell"><svg class="cap-viz" viewBox="0 0 168 44" preserveAspectRatio="none" role="img" aria-label="현 정부 국정지지율 — 5개 조사기관 월별 중앙값" focusable="false"><polygon points="0,44 0.0,11.5 9.3,8.8 18.7,14.7 28.0,15.0 37.3,17.6 46.7,12.9 56.0,15.2 65.3,14.1 74.7,12.9 84.0,8.5 93.3,6.0 102.7,10.2 112.0,21.9 121.3,21.9 130.7,29.2 140.0,35.1 149.3,35.2 158.7,34.9 168.0,40.0 168,44" fill="currentColor" opacity="0.13"/><polyline points="0.0,11.5 9.3,8.8 18.7,14.7 28.0,15.0 37.3,17.6 46.7,12.9 56.0,15.2 65.3,14.1 74.7,12.9 84.0,8.5 93.3,6.0 102.7,10.2 112.0,21.9 121.3,21.9 130.7,29.2 140.0,35.1 149.3,35.2 158.7,34.9 168.0,40.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>
-      </a>
-      <a class="cap-row" href="/polls.html">
-        <span class="cap-name">여론조사</span>
-        <span class="cap-desc">선거 전 여론조사가 실제 결과와 얼마나 맞았는지</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-    </div>
-    <div class="cap-group">
-      <h3 class="cap-eyebrow">사람</h3>
-      <a class="cap-row" href="/search.html">
-        <span class="cap-name">출마 이력</span>
-        <span class="cap-desc">한 사람이 언제 어느 당으로 나와 이기고 졌는지</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-      <a class="cap-row" href="/person/">
-        <span class="cap-name">선거공약</span>
-        <span class="cap-desc">선거 13개에서 후보들이 낸 공약서 원문(낙선자 포함)</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-    </div>
-    <div class="cap-group">
-      <h3 class="cap-eyebrow">맥락</h3>
-      <a class="cap-row" href="/parties.html">
-        <span class="cap-name">정당사</span>
-        <span class="cap-desc">정당이 어디서 갈라지고 합쳐졌는지</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-      <a class="cap-row" href="/chronology.html">
-        <span class="cap-name">근현대사 연표</span>
-        <span class="cap-desc">개헌·정변·항쟁과 선거를 시간순으로 한 줄에</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-    </div>
-  </section>
-  <p class="cap-fresh">자료 갱신 <time datetime="2026-12-22">2026-12-22</time>. 출처는 각 화면에 적었습니다.</p>
-  <!-- CAPS_END -->
-
-  <section class="dash-section">
-    <div class="dash-section-head">
-      <h2 class="dash-section-title">최근 선거</h2>
-      <a class="dash-section-link" href="/elections.html">모든 선거 53회 →</a>
-    </div>
-    <div class="ar-list">
-      <!-- AR_RECENT_START — scripts/build/sync_archive_html.py 자동 갱신. 손수정 X. -->
-      <a class="ar-list-row" href="/archive/9th-local-2026/"><img class="ar-list-thumb" src="/og/maps/9th-local-2026/gov-hex.png" alt="" loading="lazy" decoding="async"><span>2026-06-03</span><span>제9회 전국동시지방선거</span><span class="ar-list-tag">확정</span></a>
-      <a class="ar-list-row" href="/archive/21st-pres-2025/"><img class="ar-list-thumb" src="/og/maps/21st-pres-2025/sido-hex.png" alt="" loading="lazy" decoding="async"><span>2025-06-03</span><span>제21대 대통령선거</span><span class="ar-list-tag">확정</span></a>
-      <a class="ar-list-row" href="/archive/22nd-general-2024/"><img class="ar-list-thumb" src="/og/maps/22nd-general-2024/seats.png" alt="" loading="lazy" decoding="async"><span>2024-04-10</span><span>제22대 국회의원선거</span><span class="ar-list-tag">확정</span></a>
-      <a class="ar-list-row" href="/archive/8th-local-2022/"><img class="ar-list-thumb" src="/og/maps/8th-local-2022/gov-hex.png" alt="" loading="lazy" decoding="async"><span>2022-06-01</span><span>제8회 전국동시지방선거</span><span class="ar-list-tag">확정</span></a>
-      <a class="ar-list-row" href="/archive/20th-pres-2022/"><img class="ar-list-thumb" src="/og/maps/20th-pres-2022/sido-hex.png" alt="" loading="lazy" decoding="async"><span>2022-03-09</span><span>제20대 대통령선거</span><span class="ar-list-tag">확정</span></a>
-      <a class="ar-list-row" href="/archive/21st-general-2020/"><img class="ar-list-thumb" src="/og/maps/21st-general-2020/seats.png" alt="" loading="lazy" decoding="async"><span>2020-04-15</span><span>제21대 국회의원선거</span><span class="ar-list-tag">확정</span></a>
-      <!-- AR_RECENT_END -->
-    </div>
-  </section>
-
+  </details>
   <footer class="foot">
     <div class="foot-row">
       <a href="https://www.nec.go.kr/" target="_blank" rel="noopener">선거 결과 · 중앙선거관리위원회</a>

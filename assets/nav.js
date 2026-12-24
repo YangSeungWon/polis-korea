@@ -6,7 +6,7 @@
 // 데스크톱=입력창, 모바일=🔍 아이콘만(빈 제출 → /search.html). CSS: .hdr-search (common.css).
 (function injectHeaderSearch() {
   const meta = document.querySelector('.hdr-meta');
-  if (!meta || meta.querySelector('.hdr-search')) return;
+  if (!meta || document.querySelector('.home-search, .search-controls #q') || meta.querySelector('.hdr-search')) return;
   const form = document.createElement('form');
   form.className = 'hdr-search';
   form.action = '/search.html';
@@ -33,7 +33,7 @@
   btn.className = 'nav-toggle';
   btn.setAttribute('aria-label', '메뉴');
   btn.setAttribute('aria-expanded', 'false');
-  btn.textContent = '더보기';
+  btn.textContent = '메뉴';
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = hdr.classList.toggle('is-open');

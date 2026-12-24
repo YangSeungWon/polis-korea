@@ -11,9 +11,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/audit'))
 import check_operations as ops
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/fetch'))
 import fetch_gallup_self as fetcher
+import fetch_gsc_inspect as inspection
 
 
 class OperationsTests(unittest.TestCase):
+    def test_roster_date(self):
+        self.assertEqual(ops.latest_date({"members": [], "_meta": {"fetched": "2026-12-24"}}), "2026-12-24")
+
+    def test_inspection_rotation(self):
+        store = {p: {"asked": day} for p, day in [("/old", "2026-01-01"), ("/", "2026-02-02"),
+                                                   ("/a", "2026-01-02"), ("/b", "2026-01-03")]}
+        layers = {"/": "main", "/a": "party", "/b": "party"}
+        self.assertEqual(inspection.refresh_targets(store, layers, 2), ["/", "/a"])
+        self.assertEqual(set(inspection.refresh_targets(store, layers, 250)), set(layers))
+
     def test_build_marker(self):
         self.assertEqual(ops.build_sha('<meta content="abcdef123456 2026-09-03" name="polis-build">'), 'abcdef123456')
         for html in ('<html>200 OK</html>', '<meta name="polis-build" content="bad">'):

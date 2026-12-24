@@ -21,6 +21,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import os
@@ -66,6 +67,13 @@ def get(page: int, key: str) -> tuple[int, list[dict]]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--weekly", action="store_true", help="지난 7일 안에 받은 명부가 있으면 유지")
+    if parser.parse_args().weekly and OUT.exists():
+        last = date.fromisoformat(json.loads(OUT.read_text())["_meta"]["fetched"])
+        if 0 <= (date.today() - last).days < 7:
+            print(f"국회 명부 {last} 기준 유지")
+            return 0
     key = api_key()
     if not key:
         print("✗ ASSEMBLY_API_KEY가 없다 (.env 또는 환경변수)", file=sys.stderr)
@@ -78,8 +86,8 @@ def main() -> int:
         if len(rows) >= total or not rs:
             break
         page += 1
-    if len(rows) != total:
-        print(f"✗ 재적 {total}명인데 {len(rows)}명만 받았다 — 쓰지 않는다", file=sys.stderr)
+    if len(rows) != total or not SEATS_BY_LAW * 0.9 <= total <= SEATS_BY_LAW:
+        print(f"✗ 명부 수 확인 필요 (재적 {total}명, 수신 {len(rows)}명) — 쓰지 않는다", file=sys.stderr)
         return 1
 
     members = sorted(({

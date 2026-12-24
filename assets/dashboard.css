@@ -37,7 +37,7 @@
   outline-offset: 2px;
 }
 .dash-panel h2 { font-size: 15px; margin: 0; letter-spacing: -0.01em; }
-.dash-panel .dash-sub { font-size: 13px; color: var(--ink-soft); margin: 2px 0 10px; }
+.dash-panel .dash-sub { font-size: 14px; color: var(--ink-soft); margin: 2px 0 10px; }
 
 .dash-hex {
   width: 100%;
@@ -56,13 +56,13 @@
   gap: 8px;
   padding: 3px 0;
   border-bottom: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .dash-boe-item:last-child { border-bottom: none; }
 .dash-boe-name { color: var(--ink); font-weight: 600; }
 .dash-boe-top { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dash-empty { color: var(--ink-soft); font-size: 13px; padding: 12px 0; }
+.dash-empty { color: var(--ink-soft); font-size: 14px; padding: 12px 0; }
 
 /* 공통 dot */
 .dash-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
@@ -71,7 +71,7 @@
 .dash-more {
   margin-top: 10px;
   align-self: flex-start;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
@@ -121,7 +121,7 @@
 .dash-section-head .dash-section-title { margin-bottom: 4px; }
 .dash-section-head > div:first-child { flex: 1; }
 .dash-section-link {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--accent, #c8553d);
   text-decoration: none;
@@ -165,7 +165,7 @@
 
 /* 회차 archive list (인덱스 역대 섹션) */
 .ar-list { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.ar-list-title { font-size: 13px; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.ar-list-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
 .ar-list-row {
   display: grid;
   grid-template-columns: 48px 84px 1fr auto;
@@ -175,92 +175,75 @@
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .ar-list-thumb { width: 48px; height: 34px; object-fit: contain; border-radius: 4px; }
 .ar-list-thumb.is-empty { visibility: hidden; }
 .ar-list-row:last-child { border-bottom: none; }
 .ar-list-row:hover { color: var(--accent, #c8553d); }
-.ar-list-row > span:first-child { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ar-list-row > span:first-child { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .ar-list-tag {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-soft);
 }
 
 
-/* 능력 목록 — 홈을 내리면 사이트가 무엇을 줄 수 있는지 드러난다.
-   위쪽은 대시보드 패널(진행 중인 선거)이라, 여기까지 같은 상자를 이으면 스크롤이
-   평평해진다. 색인 행으로 두어 리듬을 가르고, 수치를 오른쪽 한 열에 정렬해
-   '무엇을 얼마나 담고 있나'가 표처럼 읽히게 한다. */
-.cap-group + .cap-group { margin-top: 22px; }
-.cap-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink-mute);
-  margin: 0 0 2px;
-  padding-bottom: 6px;
-  border-bottom: 1.5px solid var(--rule-strong);
+/* 첫 화면은 검색과 선거 기록, 주제별 바로가기에 집중한다. */
+.home-page { max-width: 1180px; word-break: keep-all; overflow-wrap: anywhere; }
+.home-intro { margin: 22px auto 44px; max-width: 640px; }
+.home-h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.3; letter-spacing: -.045em; text-align: center; margin: 0 0 20px; }
+.home-search { display: flex; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.home-search input { min-width: 0; flex: 1; background: var(--bg); color: var(--ink); font: inherit; font-size: 18px; padding: 12px 16px; border: none; }
+.home-search input::placeholder { color: var(--ink-mute); opacity: 1; }
+.home-search button { font: inherit; font-weight: 700; padding: 0 26px; cursor: pointer; background: var(--ink); color: var(--bg); border: none; }
+.home-search:focus-within { outline: 3px solid var(--ink-mute); outline-offset: 3px; }
+.home-links { display: flex; justify-content: center; gap: 24px; margin-top: 8px; }
+.home-links a { padding: 8px 0; text-underline-offset: 5px; text-decoration-color: var(--rule-strong); color: var(--ink); font-weight: 500; }
+.home-directory { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px 5%; margin-bottom: 26px; }
+.home-directory .dash-section { border: none; padding: 0; margin: 0; }
+.home-directory .dash-section-head { margin: 0; align-items: center; }
+.home-directory .dash-section-title { font-size: 22px; font-weight: 700; margin: 0; line-height: 1.5; }
+.home-directory .dash-section-link { font-size: 16px; padding: 4px 0; border: 0; }
+.home-directory .dash-section-link:hover { color: var(--ink); background: transparent; text-decoration: underline; }
+.home-recent .ar-list, .cap-group:first-of-type { margin: 12px 0 0; padding: 0; border-top: 2px solid var(--ink); }
+.home-recent .ar-list-row { grid-template-columns: 80px 1fr; gap: 2px 18px; padding: 14px 0; }
+.home-recent .ar-list-thumb { grid-row: 1 / 4; width: 80px; height: 66px; }
+.home-record { display: contents; }
+.home-record strong { font-size: 18px; }
+.home-record > span { grid-column: 2; font-size: 16px; }
+.home-date { font-size: 14px; color: var(--ink-mute); grid-column: 2; }
+.home-page a:hover strong, .cap-row:hover .cap-name, .home-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cap-group { position: relative; }
+.cap-eyebrow { font-size: 15px; color: var(--ink-soft); font-weight: 600; margin: 18px 0 4px; }
+.cap-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; }
+.cap-name { font-size: 17px; font-weight: 700; }
+.cap-desc { grid-column: 1; font-size: 15px; color: var(--ink-soft); }
+.cap-viz-cell { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.cap-viz { width: 84px; height: 30px; color: var(--ink-soft); }
+.cap-fresh { grid-column: 1 / -1; font-size: 14px; color: var(--ink-soft); margin: 0; }
+.home-fold { border-top: 1px solid var(--rule-strong); }
+.home-fold summary { font-size: 18px; font-weight: 600; padding: 18px 0; cursor: pointer; }
+.home-fold summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.home-fold .dash-section { border: 0; margin-bottom: 24px; padding-top: 0; }
+@media (max-width: 860px) {
+  .home-directory { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .home-intro { margin: 14px auto 22px; }
+  .home-search input { padding: 10px 12px; font-size: 16px; }
+  .home-search button { padding: 0 18px; }
+  .home-links { gap: 18px; font-size: 15px; }
+  .home-directory .dash-section-title { font-size: 20px; }
+  .home-recent .ar-list-row { grid-template-columns: 60px 1fr; gap: 4px 12px; }
+  .home-recent .ar-list-thumb { width: 60px; height: 54px; }
+  .home-record strong { font-size: 17px; }
+  .home-fold summary { font-size: 16px; }
 }
-.cap-row {
-  display: grid;
-  grid-template-columns: 108px minmax(0, 1fr) 96px auto;
-  align-items: baseline;
-  gap: 14px;
-  padding: 11px 2px;
-  border-bottom: 1px solid var(--rule);
-  text-decoration: none;
-  color: inherit;
+@media (max-width: 360px) {
+  .home-recent .ar-list-row { grid-template-columns: 46px 1fr; gap: 4px 8px; }
+  .home-recent .ar-list-thumb { width: 46px; }
+  .home-record > span { font-size: 15px; }
 }
-.cap-row:hover { background: var(--bg2); }
-.cap-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.cap-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
-.cap-row:hover .cap-name { text-decoration: underline; text-underline-offset: 3px; }
-.cap-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
-.cap-viz-cell { display: block; align-self: center; }
-.cap-fig {
-  font-size: 13px;
-  font-weight: 700;
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-/* 유일하게 남긴 시각물 — 현 정부 국정지지율. 수치가 옆에서 값을 말하므로
-   여기서는 궤적만 보인다. currentColor 상속이라 테마를 그대로 따라간다. */
-.cap-viz {
-  display: block;
-  width: 100%;
-  height: 26px;
-  color: var(--ink-mute);
-}
-.cap-row:hover .cap-viz { color: var(--ink); }
-
-@media (max-width: 700px) {
-  .cap-row {
-    grid-template-columns: 1fr auto;
-    gap: 2px 10px;
-    padding: 12px 2px;
-  }
-  .cap-name { grid-column: 1; }
-  .cap-fig { grid-column: 2; grid-row: 1; }
-  .cap-desc { grid-column: 1 / -1; }
-  .cap-viz-cell { grid-column: 1 / -1; }
-  .cap-viz { height: 30px; margin-top: 4px; }
-}
-
-/* 데이터 갱신일 — 빌드 시각이 아니라 자료 쪽. 신뢰의 근거라 작게라도 항상 보인다. */
-.cap-fresh {
-  margin: 10px 0 0; font-size: 12.5px; color: var(--ink-soft);
-}
-
-/* 홈 정의 — 크게 외치지 않는다. 아래 대시보드가 본론이고 이건 이정표다. */
-.home-intro { margin: 0 0 18px; }
-.home-h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
-.home-lede { margin: 0; color: var(--ink-soft); font-size: 14.5px; max-width: 52ch; }
-@media (max-width: 640px) { .home-h1 { font-size: 19px; } }
 
 /* 선거 허브: 기록 목록 앞의 짧은 탐색 메뉴. */
 .election-nav {
@@ -307,4 +290,13 @@
   font-weight: 500;
   letter-spacing: 0;
   margin-bottom: 12px;
+}
+
+.election-archive .ar-list-row { font-size: 16px; padding: 10px 0; }
+@media (max-width: 560px) {
+  .election-archive .ar-list-row { grid-template-columns: 44px 1fr auto; gap: 3px 10px; }
+  .election-archive .ar-list-thumb { grid-row: 1 / 3; width: 44px; }
+  .election-archive .ar-list-row > :nth-child(2) { grid-column: 2; grid-row: 2; font-size: 14px; }
+  .election-archive .ar-list-row > :nth-child(3) { grid-column: 2 / 4; grid-row: 1; font-weight: 600; }
+  .election-archive .ar-list-tag { grid-column: 3; grid-row: 2; }
 }

@@ -543,6 +543,9 @@ def main():
             try:
                 pg.goto(url if static_mode else f"{url}/",
                         wait_until="networkidle", timeout=25000)
+                if static_mode and slug == "home":
+                    pg.locator("details.home-fold").evaluate_all(
+                        "panels => panels.forEach(panel => panel.open = true)")
                 _settle(pg)
                 # 지도 위 오버레이가 캡처에 찍히지 않게 숨김(element.screenshot은 겹친 요소 포함).
                 #   인맵 방식 토글은 opacity:0 — 뷰 전환 클릭은 유지하되 화면엔 안 찍힘.

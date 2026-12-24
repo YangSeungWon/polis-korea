@@ -52,7 +52,7 @@ async function init() {
   }
 
   // 섹션 title 갱신
-  const titleEl = document.querySelector('.dash-section .dash-section-title');
+  const titleEl = $('#dash-phase-title');
   if (titleEl) titleEl.textContent = meta.title;
 
   // PRE는 데이터 fetch X — 대신 안내 표시

@@ -59,6 +59,8 @@ for (const spec of pages) {
       const m = document.querySelector('main') || document.body;
       const svgDrawn = [...document.querySelectorAll('svg')]
         .some((s) => s.querySelectorAll('path,polygon,circle,rect,g').length > 5);
+      const examples = m.querySelector('#search-examples');
+      if (examples) return !examples.hidden && m.querySelector('#meta').textContent.includes('선택하세요');
       return svgDrawn || (m.innerText || '').trim().length > 300;
     }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(700);   // 그린 뒤 후속 주입(범례·툴팁)까지
@@ -76,6 +78,19 @@ for (const spec of pages) {
     // 작은 정당·짧은 지역 페이지는 원래 내용이 적다(노동당 125자) — 빈 화면과 다르다.
     ck(`${vp.id} 화면이 실제로 그려짐`, rendered.text > 100 && rendered.nodes > 20,
       `글자 ${rendered.text} · 노드 ${rendered.nodes} · svg 도형 ${rendered.svgCells}`);
+
+    if (spec.id === 'search') {
+      ck(`${vp.id} 빈 검색에 인물 목록을 노출하지 않음`, await page.locator('#list li').count() === 0);
+      await page.fill('#q', '강남구');
+      await page.press('#q', 'Enter');
+      await page.waitForSelector('#search-more');
+      const people = page.locator('#list .s-group');
+      ck(`${vp.id} 검색 결과 첫 10명`, await people.count() === 10);
+      const fold = page.locator('.s-history').first();
+      await fold.locator('summary').click();
+      await page.click('#search-more');
+      ck(`${vp.id} 더 보기 후 펼친 기록 유지`, await people.count() === 20 && await fold.evaluate(el => el.open));
+    }
 
     // ── 1. 가로 넘침 ────────────────────────────────────────────────────────
     // 본문이 가로로 넘치면 모바일에서 내용이 잘린다. 넓은 콘텐츠(표·지도)는

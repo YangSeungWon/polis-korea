@@ -14,7 +14,7 @@ import subprocess
 import time
 from urllib.request import Request, urlopen
 
-from health import ROOT, REFRESH_TARGETS, data_freshness
+from health import ROOT, REFRESH_TARGETS, data_freshness, latest_date
 
 SITE = 'https://polis.ysw.kr'
 
@@ -76,11 +76,6 @@ def freshness_problems(rows):
             for r in rows if r['state'] not in {'fresh', 'expected_pause'}]
 
 
-def latest_date(data):
-    return max((r.get('period_end') or r.get('date') or ''
-                for r in data.get('records', [])), default='')
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--deployment-only', action='store_true')
@@ -114,7 +109,7 @@ def main():
             try:
                 delivered = latest_date(json.loads(read_live(path)))
                 if not delivered:
-                    problems.append(f'{label}: 서비스에 조사일이 없습니다')
+                    problems.append(f'{label}: 서비스에 기준일이 없습니다')
                     continue
                 source = latest_date(json.loads((ROOT / path).read_text()))
                 if delivered < source:

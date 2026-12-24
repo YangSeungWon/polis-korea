@@ -766,10 +766,11 @@ def _write_poll_acc_hub(made_sorted: list) -> None:
     body = ''.join(s for s in sections if s)
     if not body:
         return
-    note = ('<p class="pe-static-lede">여론조사 1위와 실제 결과가 일치한 지역의 비율입니다. '
-            '2016년 이후 중앙선거여론조사심의위원회에 등록된 조사를 비교합니다. '
-            '대선은 시도, 총선은 지역구, 지선은 광역단체장 선거 단위로 셉니다. '
-            '세는 단위가 달라 선거 종류끼리는 비율을 비교할 수 없습니다.</p>')
+    note = ('<p class="pe-static-lede">여론조사 1위와 개표 1위가 일치한 지역의 비율입니다.</p>'
+            '<details class="pe-static-more"><summary>선거별 비교 기준</summary>'
+            '<p>2016년 이후 중앙선거여론조사심의위원회에 등록된 조사를 비교합니다. '
+            '대선은 시도, 총선은 지역구, 지방선거는 광역단체장 선거 단위로 셉니다. '
+            '단위가 달라 선거 종류 간 비율은 직접 비교할 수 없습니다.</p></details>')
     block = ('<!-- POLL_ACC_HUB — build_static.py 자동 갱신. 손수정 X.\n'
              '         ⚠️ polls.html은 14쪽의 틀이기도 하다 — 파생 페이지는 _strip_hub가 비운다. -->\n'
              '    <section class="pe-static" id="poll-acc-hub">\n'
