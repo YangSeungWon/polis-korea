@@ -5,38 +5,43 @@
   let items = [];
   let partyList = [];   // registry.json parties — 정당명 검색 최상단 노출용
   let regionList = [];  // data/regions/index.json — 지역 페이지 카드
-  let electionList = []; // data/archive_index.json — 선거 페이지 카드
+  let electionList = [];
+  let loaded = false;
+  const missing = [];
   let filterRound = '';
   const PAGE_SIZE = 10;
 
   async function load() {
-    try {
-      const r = await fetch('assets/search-index.json');
-      const j = await r.json();
-      items = j.items || [];
-      window.__searchMeta = j._meta || {};
-    } catch (e) {
-      $('#meta').textContent = '검색 자료를 불러오지 못했습니다.';
-      return;
+    // 한 종류의 자료가 없어도 다른 검색 결과는 보여준다.
+    async function read(url, label, extract) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error();
+        const rows = extract(await response.json());
+        if (!Array.isArray(rows)) throw new Error();
+        return rows;
+      } catch {
+        missing.push(label);
+        return [];
+      }
     }
-    // 정당 메타(단일 출처) — 정당명/등록약칭 매칭 → 정당 페이지 카드. 실패해도 인물검색은 동작.
-    try {
-      const rp = await fetch('data/parties/registry.json');
-      const jp = await rp.json();
-      partyList = Object.entries(jp.parties || {}).map(([name, info]) => ({ name, ...info }));
-    } catch (e) { partyList = []; }
-    // 지역·선거도 검색 대상이다 — 사람만 찾히면 '성남'을 쳐도 성남 출신 정치인만 나오고
-    // 성남의 선거 기록으로 가는 길이 없다. 실패해도 인물검색은 동작.
-    const [ri, ai] = await Promise.all([
-      fetch('data/regions/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch('data/archive_index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    [items, partyList, regionList, electionList] = await Promise.all([
+      read('assets/search-index.json', '인물', j => {
+        window.__searchMeta = j._meta || {};
+        return j.items;
+      }),
+      read('data/parties/registry.json', '정당', j =>
+        Object.entries(j.parties).map(([name, info]) => ({name, ...info}))),
+      read('data/regions/index.json', '지역', j => j.regions),
+      read('data/search_elections.json', '선거', j => j),
     ]);
-    regionList = (ri && ri.regions) || [];
-    electionList = Array.isArray(ai) ? ai : [];
+    const pages = electionList.length ? electionList.map(e => e.slug) : window.__searchMeta?.archive_pages;
+    archivePages = new Set(pages || []);
+    loaded = true;
     render($('#q').value || '');
   }
 
-  // 정당명·등록약칭 매칭 — 정확>접두>부분 순. 상위 6개.
+  // 정당명·등록약칭 매칭 — 정확>접두>부분 순.
   function matchParties(q) {
     if (!q) return [];
     const scored = [];
@@ -49,7 +54,7 @@
       if (score >= 0) scored.push({ p, score });
     }
     scored.sort((x, y) => x.score - y.score || (x.p.founded || '').localeCompare(y.p.founded || ''));
-    return scored.slice(0, 6).map((s) => s.p);
+    return scored.map((s) => s.p);
   }
 
   // 지역 — 정확>접두>부분. 시도 페이지가 시군구보다 앞(같은 점수일 때).
@@ -65,32 +70,38 @@
       if (score >= 0) scored.push({ r, score: score + (r.name === r.sido ? 0 : 0.5) });
     }
     scored.sort((a, b) => a.score - b.score || a.r.short.localeCompare(b.r.short, 'ko'));
-    return scored.slice(0, 6).map((x) => x.r);
+    return scored.map((x) => x.r);
   }
 
   const KIND_SHORT = { presidential: '대선', national_assembly: '총선', local: '지선', byelection: '재보궐' };
   // 선거 — '20대 대선'·'2022 지선'·'제8회 전국동시지방선거' 어느 꼴로 쳐도.
   function matchElections(q) {
-    if (!q || q.length < 2) return [];
+    if (!q && !filterRound) return [];
+    // 1대 대선을 찾을 때 11대·21대가 섞이지 않게 회차를 숫자로 비교한다.
+    const round = q.match(/^제?(\d{1,2})(대|회)/);
     const out = [];
     for (const e of electionList) {
       const short = KIND_SHORT[e.type] || '';
       if (filterRound && short !== filterRound) continue;
-      if (!archiveHref(e.slug)) continue;   // 갈 페이지가 없는 선거는 카드를 내지 않는다
+      if (round && (Number(e.n) !== Number(round[1]) || e.type === 'byelection')) continue;
       const unit = e.type === 'local' ? '회' : '대';
-      const hay = normalize(`${e.name} ${(e.date || '').slice(0, 4)}${short} ${e.n}${unit}${short} ${(e.date || '').slice(0, 4)}`);
-      if (hay.includes(q)) out.push(e);
+      const year = e.date.slice(0, 4);
+      const names = [e.name, e.date, year + short, year + '년' + short];
+      if (e.type !== 'byelection') {
+        names.push(e.n + unit + short, '제' + e.n + unit + short);
+        if (e.type === 'local') names.push(year + '지방선거', e.n + '회지방선거');
+      }
+      if (names.some(name => normalize(name).includes(q))) out.push(e);
     }
     out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    return out.slice(0, 6);
+    return out;
   }
 
   function regionCard(r) {
     return `<li class="s-item s-party-card s-entity-card">
       <a class="s-link" href="/region/${encodeURIComponent(r.slug)}/">
         <span class="s-name">${escapeHtml(r.name === r.sido ? r.sido : r.short)}</span>
-        <span class="s-meta">${r.name === r.sido ? '시도 — 광역단체장·교육감·대선' : escapeHtml(r.sido) + ' — 역대 대선·총선·지선 1위'}</span>
-        <span class="s-group-arrow">지역 →</span>
+        <span class="s-group-arrow" aria-hidden="true">→</span>
       </a>
     </li>`;
   }
@@ -100,7 +111,7 @@
       <a class="s-link" href="${archiveHref(e.slug)}">
         <span class="s-name">${escapeHtml(e.name)}</span>
         <span class="s-pty-life">${escapeHtml(e.date || '')}</span>
-        <span class="s-group-arrow">선거 →</span>
+        <span class="s-group-arrow">→</span>
       </a>
     </li>`;
   }
@@ -116,13 +127,13 @@
         <span class="s-name">${escapeHtml(p.name)}</span>${abbr}
         <span class="s-pty-life">${escapeHtml(life)}</span>
         <span class="s-meta">${escapeHtml((p.note || '').slice(0, 60))}</span>
-        <span class="s-group-arrow">정당 →</span>
+        <span class="s-group-arrow">→</span>
       </a>
     </li>`;
   }
 
   function normalize(s) {
-    return (s || '').toString().toLowerCase().replace(/\s+/g, '');
+    return (s || '').toString().toLowerCase().replace(/[\s·]+/g, '');
   }
 
   function match(it, q) {
@@ -131,25 +142,26 @@
     return hay.includes(q);
   }
 
-  // archive 페이지가 실재하는 회차만 링크한다. eid로 조립만 하면 결과 데이터는 있고
-  // archive는 없는 회차(9회 재보궐)에서 404가 난다 — UI 감사가 잡았다.
-  let _archivePages = null;
-  function hasArchive(eid) {
-    if (_archivePages === null) {
-      const m = (window.__searchMeta || {}).archive_pages;
-      _archivePages = Array.isArray(m) ? new Set(m) : null;
-    }
-    return _archivePages ? _archivePages.has(eid) : true;
-  }
+  let archivePages = new Set();
   function archiveHref(eid) {
-    return hasArchive(eid) ? `/archive/${eid}/` : null;
+    return archivePages.has(eid) ? `/archive/${eid}/` : null;
+  }
+
+  function directSection(title, rows, card) {
+    if (!rows.length) return '';
+    const rest = rows.slice(3);
+    const list = entries => `<ul class="search-list">${entries.map(card).join('')}</ul>`;
+    return `<section class="result-section"><h2 class="result-title">${title} ${rows.length}</h2>
+      ${list(rows.slice(0, 3))}
+      ${rest.length ? `<details class="result-more"><summary><span>${title} ${rest.length}건 더 보기</span><span>${title} 접기</span></summary>${list(rest)}</details>` : ''}
+    </section>`;
   }
 
   function partyBadge(party) {
     const col = (typeof partyColor === 'function') ? partyColor(party) : '#888';
     // 테두리는 마크(원색), 글씨는 대비 보정색 — 원색 글씨는 대비가 안 나온다.
     const tcol = (typeof partyTextColor === 'function') ? partyTextColor(party) : col;
-    return `<span class="s-party" style="color:${tcol};border-color:${col}">${party || '무소속'}</span>`;
+    return `<span class="s-party" style="color:${tcol};border-color:${col}">${escapeHtml(party || '소속 미표기')}</span>`;
   }
 
   // 검색어·종류 ↔ URL(replace). 결과 화면을 그대로 링크로 보낼 수 있게 — 예전엔 ?q=를
@@ -161,7 +173,13 @@
 
   function render(rawQ) {
     syncURL(rawQ);
+    if (!loaded) return;
     const q = normalize(rawQ);
+    const notice = missing.length ? missing.join('·') + ' 자료를 불러오지 못했습니다.' : '';
+    const direct = $('#direct-results');
+    const peopleTitle = $('#people-title');
+    peopleTitle.hidden = true;
+    direct.replaceChildren();
     const listEl = $('#list');
     const more = $('#search-more');
     $('#search-examples').hidden = Boolean(q || filterRound);
@@ -169,7 +187,8 @@
     more.onclick = null;
     if (!q && !filterRound) {
       listEl.replaceChildren();
-      $('#meta').textContent = '검색어를 입력하거나 선거 종류를 선택하세요.';
+      $('#meta').classList.remove('sr-status');
+      $('#meta').textContent = notice || '검색어를 입력하거나 선거 종류를 선택하세요.';
       return;
     }
     const partyMatches = filterRound ? [] : matchParties(q);
@@ -191,14 +210,18 @@
       if (it.pg) g.page = 1;   // 한 회차라도 정적 페이지 있으면(=당선 이력) 직링크
     }
     const groups = Array.from(byPerson.values());
-    // 정렬: race 많은 사람 먼저, 동수면 최근 연도
-    groups.sort((a, b) => b.items.length - a.items.length
+    // 이름이 정확히 맞는 인물을 우선한다.
+    groups.sort((a, b) => Number(normalize(b.name) === q) - Number(normalize(a.name) === q)
+      || b.items.length - a.items.length
       || (Math.max(...b.items.map((x) => x.y || 0)) - Math.max(...a.items.map((x) => x.y || 0))));
-    const partyMeta = [[electionMatches, '선거'], [regionMatches, '지역'], [partyMatches, '정당']]
-      .filter(([m]) => m.length).map(([m, l]) => `${l} ${m.length} · `).join('');
-    $('#meta').textContent = partyMeta || groups.length
-      ? `${partyMeta}인물 ${groups.length.toLocaleString()}명 · 출마 기록 ${filtered.length.toLocaleString()}건`
-      : '검색 결과가 없습니다. 이름이나 지역을 짧게 입력해 보세요.';
+    direct.innerHTML = directSection('선거', electionMatches, electionCard)
+      + directSection('지역', regionMatches, regionCard) + directSection('정당', partyMatches, partyCard);
+    const total = groups.length + electionMatches.length + regionMatches.length + partyMatches.length;
+    $('#meta').classList.toggle('sr-status', total > 0 && !notice);
+    $('#meta').textContent = notice || (total ? `검색 결과 ${total.toLocaleString()}건`
+      : '검색 결과가 없습니다. 이름이나 지역을 짧게 입력해 보세요.');
+    peopleTitle.hidden = groups.length === 0;
+    peopleTitle.textContent = `인물 ${groups.length.toLocaleString()}명 · 출마 기록 ${filtered.length.toLocaleString()}건`;
 
     // 정적 페이지(/person/{name-dob}/)는 dob + 당선 이력(pg) 있을 때만. 없으면 동적 검색.
     const personHref = (g) =>
@@ -207,14 +230,9 @@
 
     const renderGroup = (g) => {
       const list = g.items.slice().sort((a, b) => (a.y || 0) - (b.y || 0));  // 최근이 아래로(오름차순)
-      const parties = [...new Set(list.map((x) => x.p).filter(Boolean))].slice(0, 4);
-      const years = list.map((x) => x.y).filter(Boolean);
-      const yspan = years.length ? [...new Set([Math.min(...years), Math.max(...years)])].join('–') : '';
+      const last = g.items[0];  // 원본은 선거일 내림차순
       const wins = list.filter((x) => x.w).length;
-      const meta = [];
-      if (g.dob) meta.push(g.dob);
-      if (g.aid) meta.push('국회');
-      const metaTxt = meta.length ? meta.join(' · ') : (list.length === 1 ? list[0].r : '');
+      const metaTxt = [g.dob && g.dob + '생', last.y && last.y + '년 ' + last.r, last.p, last.d].filter(Boolean).join(' · ');
       // 회차 sub-rows → archive 직행. 당선/낙선 태그.
       const sub = list.map((it) => {
         // archive가 없는 회차는 링크가 아니라 글자로 — 죽은 링크를 만들지 않는다.
@@ -231,20 +249,18 @@
         </${tag}>`;
       }).join('');
       const records = `<div class="s-sub-list">${sub}</div>`;
-      const fold = list.length > 1 && groups.length > 1 && normalize(g.name) !== q;
+      const fold = groups.length > 1;
       return `<li class="s-item s-group">
         <a class="s-link s-group-hdr" href="${personHref(g)}">
           <span class="s-name">${escapeHtml(g.name)}</span>
-          <span class="s-group-count">${wins === list.length ? `당선 ${wins}회` : `당선 ${wins} · 출마 ${list.length}`} · ${yspan}</span>
-          <span class="s-group-parties">${parties.map(partyBadge).join('')}</span>
+          <span class="s-group-count">출마 ${list.length}회 · 당선 ${wins}회</span>
           <span class="s-meta">${escapeHtml(metaTxt)}</span>
-          <span class="s-group-arrow">인물 →</span>
+          <span class="s-group-arrow">인물 보기 →</span>
         </a>
         ${fold ? `<details class="s-history"><summary>출마 기록 ${list.length}건</summary>${records}</details>` : records}
       </li>`;
     };
-    listEl.innerHTML = electionMatches.map(electionCard).join('') + regionMatches.map(regionCard).join('')
-      + partyMatches.map(partyCard).join('');
+    listEl.replaceChildren();
     let shown = 0;
     function appendPage(focus) {
       const next = groups.slice(shown, shown + PAGE_SIZE);
@@ -272,28 +288,27 @@
     });
     // 엔터 → 디바운스 무시하고 즉시 검색
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.isComposing) {
         clearTimeout(t);
         render(input.value);
       }
     });
-    document.querySelectorAll('[data-round]').forEach((b) => {
-      b.addEventListener('click', () => {
-        filterRound = b.dataset.round;
-        document.querySelectorAll('[data-round]').forEach((x) => x.classList.toggle('is-active', x === b));
-        render(input.value);
-      });
-    });
-    // URL ?q=… 지원 — load 전 input.value 세팅, load 끝나면 render 호출됨
-    const params = new URLSearchParams(location.search);
-    const qp = params.get('q');
-    if (qp) input.value = qp;
-    const rp = params.get('round');
-    const rb = rp && document.querySelector(`[data-round="${CSS.escape(rp)}"]`);
-    if (rb) {
-      filterRound = rp;
-      document.querySelectorAll('[data-round]').forEach((x) => x.classList.toggle('is-active', x === rb));
+    const buttons = [...document.querySelectorAll('[data-round]')];
+    function choose(button) {
+      filterRound = button.dataset.round;
+      for (const b of buttons) {
+        b.classList.toggle('is-active', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      }
     }
+    for (const b of buttons) b.addEventListener('click', () => {
+      clearTimeout(t);
+      choose(b);
+      render(input.value);
+    });
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') || '';
+    choose(buttons.find(b => b.dataset.round === params.get('round')) || buttons[0]);
     load();
   }
 

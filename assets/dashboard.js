@@ -62,6 +62,22 @@ async function init() {
     return;
   }
 
+  // 접힌 지도는 첫 열기 전까지 결과와 여론조사 자료를 내려받지 않는다.
+  const panel = titleEl?.closest('details');
+  if (panel && !panel.open) {
+    await new Promise(resolve => {
+      function whenOpen() {
+        if (!panel.open) return;
+        panel.removeEventListener('toggle', whenOpen);
+        resolve();
+      }
+      panel.addEventListener('toggle', whenOpen);
+    });
+  }
+  const loading = document.createElement('p');
+  loading.setAttribute('role', 'status');
+  loading.textContent = '선거 지도를 불러오는 중…';
+  panel?.querySelector('.dash-grid')?.before(loading);
   let polls = [], sgHex = [], boe = null, results = null, byResults = null;
   try {
     const [sg, by, agg] = await Promise.all([
@@ -102,6 +118,7 @@ async function init() {
   const boeSub = document.querySelector('[data-slot-sub="byelection"]');
   if (boeSub) boeSub.textContent = meta.source === 'results' ? '14개 선거구' : '7개 선거구 · 마지막 조사 1위';
 
+  loading.remove();
   renderGovernor(polls, results);
   renderMayor(polls, sgHex, results);
   renderByelectionPanel(boe, byResults);
@@ -332,7 +349,7 @@ init();
   const host = document.getElementById('dash-election-dir');
   if (!host || !window.ElectionTimeline) { if (host) host.remove(); return; }
   getJson('data/archive_index.json', []).then((list) => {
-    if (!Array.isArray(list) || !list.length) { host.remove(); return; }
+    if (!Array.isArray(list) || !list.length) { host.remove(); showDataFailBanner(); return; }
     window.ElectionTimeline.render(host, list, {
       hrefFn: (e) => `/archive/${e.slug}/`,
       ariaFn: (e) => `${e.name} 종합 결과${e.party ? ' · ' + e.party : ''}`,

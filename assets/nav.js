@@ -14,7 +14,7 @@
   form.setAttribute('role', 'search');
   form.setAttribute('aria-label', '검색');
   form.innerHTML =
-    '<input type="search" name="q" placeholder="검색" autocomplete="off" aria-label="당선인·지역·정당 검색">'
+    '<input type="search" name="q" placeholder="검색" autocomplete="off" aria-label="지역, 인물, 정당, 선거 검색">'
     + '<button type="submit" class="hdr-search-btn" aria-label="검색">'
     + '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm5.3 12.3l4 4"/></svg>'
     + '</button>';
@@ -36,6 +36,9 @@
   btn.textContent = '메뉴';
   nav.id ||= 'site-nav';
   nav.setAttribute('aria-label', '주요 메뉴');
+  for (const link of nav.querySelectorAll('.hdr-link.is-current')) {
+    link.setAttribute('aria-current', link.pathname === location.pathname ? 'page' : 'location');
+  }
   btn.setAttribute('aria-controls', nav.id);
   const mobile = matchMedia('(max-width: 640px)');
   function setOpen(open) {

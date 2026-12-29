@@ -91,13 +91,13 @@
   <section class="home-intro">
     <h1 class="home-h1">대한민국 선거 결과</h1>
     <form class="home-search" role="search" action="/search.html" method="get">
-      <input type="search" name="q" aria-label="지역, 인물, 정당 검색" placeholder="지역, 인물, 정당 이름" required>
+      <input type="search" name="q" aria-label="지역, 인물, 정당, 선거 검색" placeholder="지역, 인물, 정당, 선거" required>
       <button type="submit">검색</button>
     </form>
     <nav class="home-links" aria-label="바로가기">
       <a href="/region/">지역별 결과</a>
-      <a href="/tracker.html">지지율 추이</a>
       <a href="/history.html">선거 지도</a>
+      <a href="/byelection/">재보궐</a>
     </nav>
   </section>
 
@@ -112,9 +112,6 @@
       <a class="ar-list-row" href="/archive/9th-local-2026/"><img class="ar-list-thumb" src="/og/maps/9th-local-2026/gov-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제9회 전국동시지방선거</strong><span>광역단체장 16곳 중 더불어민주당 12곳</span></span><span class="home-date">2026-06-03 · 확정</span></a>
       <a class="ar-list-row" href="/archive/21st-pres-2025/"><img class="ar-list-thumb" src="/og/maps/21st-pres-2025/sido-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제21대 대통령선거</strong><span>이재명 당선 · 득표율 49.42%</span></span><span class="home-date">2025-06-03 · 확정</span></a>
       <a class="ar-list-row" href="/archive/22nd-general-2024/"><img class="ar-list-thumb" src="/og/maps/22nd-general-2024/seats.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제22대 국회의원선거</strong><span>더불어민주당 161석 · 전체 300석</span></span><span class="home-date">2024-04-10 · 확정</span></a>
-      <a class="ar-list-row" href="/archive/8th-local-2022/"><img class="ar-list-thumb" src="/og/maps/8th-local-2022/gov-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제8회 전국동시지방선거</strong><span>광역단체장 17곳 중 국민의힘 12곳</span></span><span class="home-date">2022-06-01 · 확정</span></a>
-      <a class="ar-list-row" href="/archive/20th-pres-2022/"><img class="ar-list-thumb" src="/og/maps/20th-pres-2022/sido-hex.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제20대 대통령선거</strong><span>윤석열 당선 · 득표율 48.56%</span></span><span class="home-date">2022-03-09 · 확정</span></a>
-      <a class="ar-list-row" href="/archive/21st-general-2020/"><img class="ar-list-thumb" src="/og/maps/21st-general-2020/seats.png" alt="" loading="lazy" decoding="async"><span class="home-record"><strong>제21대 국회의원선거</strong><span>더불어민주당 163석 · 전체 300석</span></span><span class="home-date">2020-04-15 · 확정</span></a>
       <!-- AR_RECENT_END -->
     </div>
   </section>
@@ -123,46 +120,14 @@
   <section class="dash-section cap-sec">
     <h2 class="dash-section-title">주제별 찾기</h2>
     <div class="cap-group">
-      <h3 class="cap-eyebrow">여론</h3>
-      <a class="cap-row" href="/tracker.html">
-        <span class="cap-name">지지율 추이</span>
-        <span class="cap-desc">대통령 국정 평가와 정당 지지도</span>
-        <span class="cap-viz-cell"><svg class="cap-viz" viewBox="0 0 168 44" preserveAspectRatio="none" role="img" aria-label="현 정부 국정지지율 — 5개 조사기관 월별 중앙값" focusable="false"><polygon points="0,44 0.0,11.6 9.3,8.9 18.7,15.0 28.0,15.3 37.3,18.0 46.7,13.1 56.0,15.5 65.3,14.4 74.7,13.1 84.0,8.5 93.3,6.0 102.7,10.4 112.0,22.4 121.3,22.5 130.7,30.0 140.0,36.1 149.3,36.2 158.7,35.9 168.0,40.0 168,44" fill="currentColor" opacity="0.13"/><polyline points="0.0,11.6 9.3,8.9 18.7,15.0 28.0,15.3 37.3,18.0 46.7,13.1 56.0,15.5 65.3,14.4 74.7,13.1 84.0,8.5 93.3,6.0 102.7,10.4 112.0,22.4 121.3,22.5 130.7,30.0 140.0,36.1 149.3,36.2 158.7,35.9 168.0,40.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>
-      </a>
-      <a class="cap-row" href="/polls.html">
-        <span class="cap-name">여론조사</span>
-        <span class="cap-desc">조사 1위와 실제 당선인 비교</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-    </div>
-    <div class="cap-group">
-      <h3 class="cap-eyebrow">사람</h3>
-      <a class="cap-row" href="/search.html">
-        <span class="cap-name">출마 이력</span>
-        <span class="cap-desc">후보별 소속 정당과 당락</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-      <a class="cap-row" href="/person/">
-        <span class="cap-name">선거공약</span>
-        <span class="cap-desc">선거 13회의 후보자 공약서 원문</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-    </div>
-    <div class="cap-group">
-      <h3 class="cap-eyebrow">정치사</h3>
-      <a class="cap-row" href="/parties.html">
-        <span class="cap-name">정당사</span>
-        <span class="cap-desc">창당과 합당, 당명 변경</span>
-        <span class="cap-viz-cell"></span>
-      </a>
-      <a class="cap-row" href="/chronology.html">
-        <span class="cap-name">근현대사 연표</span>
-        <span class="cap-desc">주요 사건과 선거를 시간순으로</span>
-        <span class="cap-viz-cell"></span>
-      </a>
+      <a class="cap-row" href="/tracker.html"><span class="cap-name">지지율 추이</span><span class="cap-desc">국정 평가와 정당 지지도</span></a>
+      <a class="cap-row" href="/polls.html"><span class="cap-name">여론조사</span><span class="cap-desc">조사와 개표 결과 비교</span></a>
+      <a class="cap-row" href="/person/"><span class="cap-name">인물</span><span class="cap-desc">출마 이력과 선거공약</span></a>
+      <a class="cap-row" href="/parties.html"><span class="cap-name">정당</span><span class="cap-desc">창당과 합당, 당명 변경</span></a>
+      <a class="cap-row" href="/chronology.html"><span class="cap-name">역사 연표</span><span class="cap-desc">주요 사건과 역대 선거</span></a>
     </div>
   </section>
-  <p class="cap-fresh">자료 갱신 <time datetime="2026-12-24">2026-12-24</time>. 출처는 각 화면에 적었습니다.</p>
+  <p class="cap-fresh">자료 갱신 <time datetime="2026-12-24">2026-12-24</time></p>
   <!-- CAPS_END -->
 
   </div>

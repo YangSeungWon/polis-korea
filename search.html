@@ -50,12 +50,11 @@
 <main class="page">
   <section class="intro">
     <h1>통합 검색</h1>
-    <p class="lede">지역, 인물, 정당, 선거를 찾습니다.</p>
   </section>
 
   <section class="search-controls">
-    <input id="q" type="search" aria-label="통합 검색" placeholder="예: 강남구, 2024 총선" autocomplete="off" autofocus>
-    <div class="search-filters" id="filters">
+    <input id="q" type="search" aria-label="통합 검색" placeholder="지역, 인물, 정당, 선거 검색" autocomplete="off" autofocus>
+    <div class="search-filters" id="filters" role="group" aria-label="선거 종류">
       <button class="seg-btn is-active" data-round="">전체</button>
       <button class="seg-btn" data-round="대선">대선</button>
       <button class="seg-btn" data-round="총선">총선</button>
@@ -72,12 +71,14 @@
       <a href="/search.html?q=2024%20총선">2024 총선</a>
       <a href="/search.html?q=21대%20대선">21대 대선</a>
     </nav>
+    <div id="direct-results"></div>
+    <h2 class="result-title" id="people-title" hidden></h2>
     <ol class="search-list" id="list"></ol>
     <button type="button" id="search-more" aria-controls="list" hidden>더 보기</button>
   </section>
 
   <footer class="foot">
-    <p class="fine">낙선한 기록도 포함합니다. 전체 후보와 여론조사는 <a href="/elections.html">선거별 결과</a>에서 확인하세요.</p>
+    <p class="fine">인물 검색에는 일부 낙선 기록도 포함됩니다. <a href="/elections.html">선거별 결과</a> · <a href="/polls.html">여론조사</a></p>
   </footer>
 </main>
 

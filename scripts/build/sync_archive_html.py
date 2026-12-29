@@ -36,7 +36,7 @@ AR_RECENT_START = "<!-- AR_RECENT_START"
 BX_LIST_START = "<!-- BX_LIST_START"
 BX_LIST_END = "<!-- BX_LIST_END -->"
 AR_RECENT_END = "<!-- AR_RECENT_END -->"
-AR_RECENT_N = 6   # 홈은 최근 몇 개만 — 전체는 /elections.html 허브가 링크한다.
+AR_RECENT_N = 3   # 홈은 최근 몇 개만 — 전체는 /elections.html 허브가 링크한다.
 
 # nav 정본은 sync_nav_html.py — 사본을 들고 있으면 메뉴 변경 때마다 어긋난다.
 import sys as _sys
@@ -1818,6 +1818,15 @@ def main():
         n_changed += 1
     # index.html 회차 목록 — --id 옵션이 아닐 때만 (부분 메타로 list 잘리면 안 됨)
     if not args.id and archive_metas:
+        # 검색에는 정기선거뿐 아니라 별도 결과 페이지가 있는 재보궐도 포함한다.
+        if not args.check:
+            catalog = [
+                {"slug": m["id"], "name": m["name"], "date": m["date"], "n": m.get("n"),
+                 "type": HT.get(m["kind"], m["kind"])}
+                for m in archive_metas if (ARCHIVE_DIR / m["id"] / "index.html").is_file()
+            ]
+            (ROOT / "data" / "search_elections.json").write_text(
+                json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         # '모든 선거' 허브도 같은 목록을 쓴다 — 홈에서 목록을 줄여도 크롤 경로가 유지된다.
         sync_index_html(archive_metas, args.check, ROOT / 'elections.html')
         if sync_recent_html(archive_metas, args.check):

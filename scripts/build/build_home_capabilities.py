@@ -4,7 +4,7 @@
 사이트가 무엇을 줄 수 있는지 순서대로 드러나게 한다.
 
 각 행은 '그 화면에서 무엇을 알 수 있는지' 한 문장이다. 행마다 붙이던 개수는 뺐다
-(build() 참고). counts()는 진단 출력과 범위 수(공약 선거 수)에만 쓴다.
+(build() 참고). counts()로 공약 자료 유무를 확인한다.
 
 사용: python3 scripts/build/build_home_capabilities.py
 """
@@ -68,144 +68,30 @@ def counts() -> dict:
 
 
 
-# --- 국정지지율 스파크라인 -----------------------------------------------------
-# 능력 패널 6개에 전부 미니 차트를 넣었다가 5개를 걷어냈다. 라벨 없는 막대·구간은 읽히지
-# 않는다 — 무엇의 크기인지 알 수 없으면 그냥 무늬다. 시계열만 남긴 이유는 모양 자체가
-# 의미를 갖기 때문이다(오르내림과 정권별 궤적은 라벨 없이도 읽힌다).
-#
-# 5개 조사기관을 모두 합친다. 갤럽만 쓰면 272건이지만 리얼미터·NBS·한국리서치·일반
-# 조사까지 1,600건 넘고, 기관별 house effect가 섞여 상쇄된다. 월별 중앙값으로 묶어
-# 개별 조사의 튐을 죽이고 궤적만 남긴다.
-
-W, H = 168, 44
-APPROVAL_FILES = ("approval_gallup.json", "approval_realmeter.json", "approval_nbs.json",
-                  "approval_hrc.json", "approval_general.json")
-
-
-def approval_series() -> tuple[list, str]:
-    """((월오프셋, 값) 리스트, 대통령 이름) — **현 정부 구간만**.
-
-    홈은 '지금'을 보는 자리다. 2015년부터 11년치를 168px에 넣으면 궤적이 뭉개지고, 정권이
-    네 번 바뀐 선이 무엇을 말하는지도 애매해진다. 현 정부만 잘라 내면 취임 이후 흐름이
-    그대로 읽힌다. 역대 전체는 /tracker.html이 제대로 보여준다.
-
-    x는 배열 인덱스가 아니라 실제 경과 월 — 조사가 없는 달이 있어 인덱스로 그리면
-    그 구간이 압축돼 시간이 왜곡된다.
-    """
-    from collections import defaultdict
-    from statistics import median
-    by_month: dict[str, list] = defaultdict(list)
-    subj: dict[str, str] = {}
-    for name in APPROVAL_FILES:
-        fp = ROOT / "data/polls" / name
-        if not fp.exists():
-            continue
-        try:
-            d = json.loads(fp.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        for r in d.get("records") or d.get("polls") or []:
-            st, pos = (r.get("period_start") or ""), r.get("positive")
-            if len(st) >= 7 and pos is not None:
-                by_month[st[:7]].append(float(pos))
-                subj.setdefault(st[:7], r.get("subject") or "")
-    months = sorted(by_month)
-    if not months:
-        return [], ""
-    who = subj.get(months[-1]) or ""
-    cur = [m for m in months if subj.get(m) == who]
-    # 취임 달은 전임과 조사가 섞이므로(2022-05처럼) 연속 구간의 시작부터 자른다.
-    if len(cur) < 4:
-        return [], ""
-    y0, m0 = int(cur[0][:4]), int(cur[0][5:7])
-    off = lambda m: (int(m[:4]) - y0) * 12 + (int(m[5:7]) - m0)
-    return [(off(m), median(by_month[m])) for m in cur], who
-
-
-def approval_spark() -> str:
-    pts, _who = approval_series()
-    if len(pts) < 4:
-        return ""
-    vals = [v for _, v in pts]
-    lo, hi = min(vals), max(vals)
-    rng = (hi - lo) or 1
-    span = pts[-1][0] or 1
-    step = W / span
-    xy = [(o * step, H - 4 - (v - lo) / rng * (H - 10)) for o, v in pts]
-    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in xy)
-    area = f"0,{H} " + line + f" {W},{H}"
-    return (f'<svg class="cap-viz" viewBox="0 0 {W} {H}" preserveAspectRatio="none" '
-            f'role="img" aria-label="현 정부 국정지지율 — 5개 조사기관 월별 중앙값" '
-            f'focusable="false">'
-            f'<polygon points="{area}" fill="currentColor" opacity="0.13"/>'
-            f'<polyline points="{line}" fill="none" stroke="currentColor" stroke-width="1.5" '
-            f'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-            f'</svg>')
-
-
-def row(href: str, title: str, sub: str, viz: str = "") -> str:
-    """능력 한 줄 — 이름과, 그 화면에서 독자가 얻는 것 한 문장."""
-    return (f'      <a class="cap-row" href="{href}">\n'
-            f'        <span class="cap-name">{title}</span>\n'
-            f'        <span class="cap-desc">{sub}</span>\n'
-            f'        <span class="cap-viz-cell">{viz}</span>\n'
-            f'      </a>\n')
-
-
 def build(c: dict) -> str:
-    """능력 목록 — 여론 / 사람 / 맥락.
-
-    설명은 '이 화면에서 무엇을 알 수 있나'를 한 문장으로 쓴다. 명사를 가운뎃점으로
-    쌓으면("국정평가 · 정당지지 · 차기주자") 메뉴 이름을 되풀이할 뿐 무엇을 얻는지
-    말하지 않는다. 행마다 붙이던 개수(조사 N건, N명, 정당 N개)도 뺐다 — 크기 자랑일 뿐
-    고를 때 쓸모가 없다. 범위를 정하는 수(공약이 몇 개 선거 것인지)만 문장 안에 둔다.
-
-    카드 그리드가 아니라 색인 행이다. 홈 위쪽은 이미 대시보드 패널이라, 아래까지 같은
-    상자가 이어지면 스크롤이 평평해진다.
-    """
-    spark = approval_spark()
-    out = [START + " — scripts/build/build_home_capabilities.py 자동 갱신. 손수정 X. -->"]
-    out.append('  <section class="dash-section cap-sec">')
-    out.append('    <h2 class="dash-section-title">주제별 찾기</h2>')
-
-    groups = [
-        ("여론", [
-            ("/tracker.html", "지지율 추이",
-             "대통령 국정 평가와 정당 지지도", spark),
-            ("/polls.html", "여론조사",
-             "조사 1위와 실제 당선인 비교", ""),
-        ]),
-        ("사람", [
-            ("/search.html", "출마 이력",
-             "후보별 소속 정당과 당락", ""),
-        ]),
-        ("정치사", [
-            ("/parties.html", "정당사",
-             "창당과 합당, 당명 변경", ""),
-            ("/chronology.html", "근현대사 연표",
-             "주요 사건과 선거를 시간순으로", ""),
-        ]),
+    """홈 검색과 최근 선거에 없는 주제별 목적지만 한 줄씩 보여준다."""
+    topics = [
+        ("/tracker.html", "지지율 추이", "국정 평가와 정당 지지도"),
+        ("/polls.html", "여론조사", "조사와 개표 결과 비교"),
+        ("/person/", "인물", "출마 이력과 선거공약" if c["pledge"] else "후보별 출마 이력"),
+        ("/parties.html", "정당", "창당과 합당, 당명 변경"),
+        ("/chronology.html", "역사 연표", "주요 사건과 역대 선거"),
     ]
-    if c["pledge"]:
-        # 공약은 인물 페이지에 있다. 9회 지선 아카이브로 보내면 13개 선거의 공약을
-        # 한 선거의 것처럼 읽게 된다. 선거 수는 범위라 남긴다.
-        groups[1][1].append(
-            ("/person/", "선거공약",
-             f"선거 {c['pledge_rounds']}회의 후보자 공약서 원문", ""))
-
-    for label, rows in groups:
-        out.append(f'    <div class="cap-group">')
-        out.append(f'      <h3 class="cap-eyebrow">{label}</h3>')
-        for href, title, sub, viz in rows:
-            out.append(row(href, title, sub, viz).rstrip("\n"))
-        out.append('    </div>')
-    out.append('  </section>')
+    out = [START + " — scripts/build/build_home_capabilities.py 자동 갱신. 손수정 X. -->",
+           '  <section class="dash-section cap-sec">',
+           '    <h2 class="dash-section-title">주제별 찾기</h2>',
+           '    <div class="cap-group">']
+    for href, title, sub in topics:
+        out.append(f'      <a class="cap-row" href="{href}">'
+                   f'<span class="cap-name">{title}</span>'
+                   f'<span class="cap-desc">{sub}</span></a>')
+    out.extend(['    </div>', '  </section>'])
     # 데이터 제품에서 freshness는 장식이 아니다 — '지난 선거를 진행이라 하네'를 한 번
     # 겪으면 나머지 숫자도 의심받는다. 무엇이 언제 갱신됐는지 화면에 남긴다.
     fresh = data_freshness()
     if fresh:
         out.append(f'  <p class="cap-fresh">자료 갱신 <time datetime="{fresh}">'
-                   f'{fresh}</time>. 출처는 각 화면에 적었습니다.</p>')
+                   f'{fresh}</time></p>')
     out.append("  " + END)
     return "\n".join(out)
 
